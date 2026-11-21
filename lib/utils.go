@@ -93,7 +93,7 @@ func RemoveDuplicateStrings(slice []string) []string {
 	return res
 }
 
-// isValidHTTPTimeoutValue : check if the given value is a valid HTTP timeout value
+// IsValidHTTPTimeoutValue : check if the given value is a valid HTTP timeout value
 func IsValidHTTPTimeoutValue(seconds int64) bool {
 	if seconds < 0 || seconds > math.MaxInt64/int64(time.Second) {
 		return false
