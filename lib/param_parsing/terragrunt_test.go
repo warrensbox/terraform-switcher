@@ -16,7 +16,7 @@ func TestGetVersionFromTerragrunt(t *testing.T) {
 	params = initParams(params)
 	params.ChDirPath = "../../test-data/integration-tests/test_terragrunt_hcl"
 	params.Product = "terraform"
-	setupProductParam(&params)
+	setupProductParam(&params, logger)
 	params.MirrorURL = params.ProductEntity.GetDefaultMirrorUrl()
 	params, err := GetVersionFromTerragrunt(params)
 	if err != nil {
@@ -48,7 +48,7 @@ func TestGetVersionFromTerragrunt_root_hcl(t *testing.T) {
 	params = initParams(params)
 	params.ChDirPath = "../../test-data/integration-tests/test_terragrunt_root_hcl"
 	params.Product = "terraform"
-	setupProductParam(&params)
+	setupProductParam(&params, logger)
 	params.MirrorURL = params.ProductEntity.GetDefaultMirrorUrl()
 	params, err := GetVersionFromTerragrunt(params)
 	if err != nil {
@@ -81,7 +81,7 @@ func TestGetVersionFromTerragrunt_with_env_var(t *testing.T) {
 	params = initParams(params)
 	params.ChDirPath = "../../test-data/integration-tests/test_terragrunt_hcl"
 	params.Product = "terraform"
-	setupProductParam(&params)
+	setupProductParam(&params, logger)
 	params.MirrorURL = params.ProductEntity.GetDefaultMirrorUrl()
 	params, err := GetVersionFromTerragrunt(params)
 	if err != nil {
@@ -116,7 +116,7 @@ func TestGetVersionFromTerragrunt_with_env_var_non_existing_file(t *testing.T) {
 	params = initParams(params)
 	params.ChDirPath = "../../test-data/integration-tests/test_terragrunt_hcl"
 	params.Product = "terraform"
-	setupProductParam(&params)
+	setupProductParam(&params, logger)
 	params.MirrorURL = params.ProductEntity.GetDefaultMirrorUrl()
 	params, err := GetVersionFromTerragrunt(params)
 	if err != nil {
@@ -148,7 +148,7 @@ func TestGetVersionTerragrunt_with_no_terragrunt_file(t *testing.T) {
 	params = initParams(params)
 	params.ChDirPath = "../../test-data/skip-integration-tests/test_no_file"
 	params.Product = "terraform"
-	setupProductParam(&params)
+	setupProductParam(&params, logger)
 	params.MirrorURL = params.ProductEntity.GetDefaultMirrorUrl()
 	params, err := GetVersionFromTerragrunt(params)
 	if err != nil {
@@ -165,7 +165,7 @@ func TestGetVersionTerragrunt_with_no_version(t *testing.T) {
 	params = initParams(params)
 	params.ChDirPath = "../../test-data/skip-integration-tests/test_terragrunt_no_version"
 	params.Product = "terraform"
-	setupProductParam(&params)
+	setupProductParam(&params, logger)
 	params.MirrorURL = params.ProductEntity.GetDefaultMirrorUrl()
 	params, err := GetVersionFromTerragrunt(params)
 	if err != nil {
@@ -182,7 +182,7 @@ func TestGetVersionFromTerragrunt_erroneous_file(t *testing.T) {
 	params = initParams(params)
 	params.ChDirPath = "../../test-data/skip-integration-tests/test_terragrunt_error_hcl"
 	params.Product = "terraform"
-	setupProductParam(&params)
+	setupProductParam(&params, logger)
 	params.MirrorURL = params.ProductEntity.GetDefaultMirrorUrl()
 	params, err := GetVersionFromTerragrunt(params)
 	if err != nil {
