@@ -85,7 +85,7 @@ func getParamsTOML(params Params) (Params, error) {
 				case reflect.Int64:
 					if toml == "http-timeout" && !lib.IsValidHTTPTimeoutValue(configKeyValue.(int64)) {
 						logger.Fatalf(
-							"TOML key %q value \"%v\" must be a non-negative valid integer, skipping assignment",
+							"TOML key %q value \"%v\" must be a non-negative valid integer",
 							toml, configKeyValue,
 						)
 					}

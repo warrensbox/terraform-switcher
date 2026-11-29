@@ -53,7 +53,7 @@ func GetParamsFromEnvironment(params Params) Params {
 			// Convert string to int64 (base 10, 64-bit size)
 			parsedInt, err := strconv.ParseInt(envVarValue, 10, 64)
 			if err != nil {
-				logger.Fatalf(
+				logger.Errorf(
 					"Failed to parse environment variable %q value %q, skipping assignment",
 					env, envVarValue,
 				)
@@ -61,7 +61,7 @@ func GetParamsFromEnvironment(params Params) Params {
 			}
 			if env == "TF_HTTP_TIMEOUT" && !lib.IsValidHTTPTimeoutValue(parsedInt) {
 				logger.Fatalf(
-					"Environment variable %q value %q must be a non-negative valid integer, skipping assignment",
+					"Environment variable %q value %q must be a non-negative valid integer",
 					env, envVarValue,
 				)
 			}
