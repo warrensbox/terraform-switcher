@@ -175,6 +175,10 @@ func populateParams(params Params) Params {
 		logger = lib.InitLogger(params.LogLevel)
 
 		var err error
+		// Since we call `GetParamsFromEnvironment()` twice, we need to
+		// track if it has errored out already, so we don't log the
+		// same error twice
+		getParamsFromEnvironmentHasErrored := false
 		// Read configuration files
 		// TOML from Homedir
 		if tomlFileExists(params) {
@@ -201,7 +205,7 @@ func populateParams(params Params) Params {
 		}
 
 		// First pass to obtain environment variables to override product
-		params = GetParamsFromEnvironment(params)
+		params, getParamsFromEnvironmentHasErrored = GetParamsFromEnvironment(params, getParamsFromEnvironmentHasErrored)
 
 		if cliHTTPTimeoutSet {
 			params.HTTPTimeout = cliHTTPTimeout
@@ -209,8 +213,13 @@ func populateParams(params Params) Params {
 		if !lib.IsValidHTTPTimeoutValue(params.HTTPTimeout) {
 			logger.Fatalf("HTTP timeout value must be a non-negative valid integer (got \"%d\")", params.HTTPTimeout)
 		}
+
+		valHTTPTimeout := "seconds"
+		if params.HTTPTimeout == 1 {
+			valHTTPTimeout = "second"
+		}
 		// Set custom HTTP client timeout since `http.Get()` defaults to no timeout
-		logger.Debugf("Setting HTTP client timeout to %d seconds", params.HTTPTimeout)
+		logger.Debugf("Setting HTTP client timeout to %d %s", params.HTTPTimeout, valHTTPTimeout)
 		http.DefaultClient = &http.Client{
 			Timeout: time.Duration(params.HTTPTimeout) * time.Second,
 		}
@@ -258,7 +267,7 @@ func populateParams(params Params) Params {
 			logger.Fatalf("Failed to obtain settings from Terragrunt configuration: %v", err)
 		}
 
-		params = GetParamsFromEnvironment(params)
+		params, _ = GetParamsFromEnvironment(params, getParamsFromEnvironmentHasErrored)
 
 		// Logger config was changed by the config files. Reinitialise.
 		if params.LogLevel != oldLogLevel {

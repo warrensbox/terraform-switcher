@@ -39,11 +39,11 @@ func getParamsTOML(params Params) (Params, error) {
 			toml := configKey.toml
 
 			if len(toml) == 0 {
-				logger.Errorf("Internal error: TOML key name is empty for parameter %q mapping, skipping assignment", param)
+				logger.Warnf("Internal error: TOML key name is empty for parameter %q mapping, skipping assignment", param)
 				continue
 			}
 			if len(param) == 0 {
-				logger.Errorf("Internal error: parameter name is empty for TOML key %q mapping, skipping assignment", toml)
+				logger.Warnf("Internal error: parameter name is empty for TOML key %q mapping, skipping assignment", toml)
 				continue
 			}
 			if len(description) == 0 {
@@ -52,7 +52,7 @@ func getParamsTOML(params Params) (Params, error) {
 
 			paramKey := reflect.Indirect(reflectedParams).FieldByName(param)
 			if !paramKey.CanSet() {
-				logger.Errorf("Internal error: parameter %q cannot be set, skipping assignment from TOML key %q", param, toml)
+				logger.Warnf("Internal error: parameter %q cannot be set, skipping assignment from TOML key %q", param, toml)
 				continue
 			}
 
@@ -60,11 +60,10 @@ func getParamsTOML(params Params) (Params, error) {
 				configKeyValue := viperParser.Get(toml)
 
 				if reflect.TypeOf(configKeyValue).Kind() != ptype {
-					logger.Warnf(
-						"TOML key %q is not a %s but a %s, skipping assignment of %q parameter from TOML",
+					logger.Fatalf(
+						"TOML key %q is not a %s but a %s",
 						toml, ptype.String(), reflect.TypeOf(configKeyValue).Kind(), param,
 					)
-					continue
 				}
 
 				switch toml {
@@ -84,16 +83,13 @@ func getParamsTOML(params Params) (Params, error) {
 					paramKey.SetBool(configKeyValue.(bool))
 				case reflect.Int64:
 					if toml == "http-timeout" && !lib.IsValidHTTPTimeoutValue(configKeyValue.(int64)) {
-						logger.Fatalf(
-							"TOML key %q value \"%v\" must be a non-negative valid integer",
-							toml, configKeyValue,
-						)
+						logger.Fatalf("TOML key %q value \"%v\" must be a non-negative valid integer", toml, configKeyValue)
 					}
 					paramKey.SetInt(configKeyValue.(int64))
 				case reflect.String:
 					paramKey.SetString(configKeyValue.(string))
 				default:
-					logger.Errorf(
+					logger.Warnf(
 						"Internal error: unhandled switch case for \"%T\" type of %q parameter (TOML key %q)",
 						ptype, param, toml,
 					)
