@@ -209,12 +209,12 @@ tfswitch --match-version-requirement=1.10.5; echo $?
 
 ## Customize HTTP client timeout
 
-`tfswitch` defaults to a 60 seconds timeout for HTTP requests.
+`tfswitch` defaults to a 300 seconds timeout for HTTP requests.
 
 You can customize the timeout by using the `--http-timeout` (`-T`) flag.
 
 ```bash
-tfswitch --http-timeout 120
+tfswitch --http-timeout 600
 ```
 
 **NOTE**: Setting `--http-timeout` to `0` disables the timeout entirely

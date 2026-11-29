@@ -190,13 +190,13 @@ running scripts in CI/CD pipeline or when piping output to other commands.
 
 ### Customize HTTP client timeout
 
-`tfswitch` defaults to a 60 seconds timeout for HTTP requests.
+`tfswitch` defaults to a 300 seconds timeout for HTTP requests.
 
 The `.tfswitch.toml` file can be configured with a `http-timeout` parameter to
 specify a custom timeout value in seconds.
 
 ```toml
-http-timeout = 120
+http-timeout = 600
 ```
 
 **NOTE**: Setting `http-timeout` to `0` disables the timeout entirely

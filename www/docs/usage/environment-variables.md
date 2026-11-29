@@ -172,13 +172,13 @@ tfswitch # Will automatically switch to terraform version 0.14.4
 `TF_HTTP_TIMEOUT` environment variable can be set to override default timeout
 value in seconds for HTTP requests.
 
-Default value is 60 seconds.
+Default value is 300 seconds.
 
 For example:
 
 ```bash
-export TF_HTTP_TIMEOUT="120"
-tfswitch # Will set HTTP timeout to 120 seconds
+export TF_HTTP_TIMEOUT="600"
+tfswitch # Will set HTTP timeout to 600 seconds
 ```
 
 **NOTE**: Setting `TF_HTTP_TIMEOUT` to `0` disables the timeout entirely
