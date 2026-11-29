@@ -579,10 +579,11 @@ func TestGetParameters_http_timeout_zero_disables_timeout(t *testing.T) {
 // terminates a request to a server that never responds.
 func TestGetParameters_http_timeout_is_enforced_on_stalled_requests(t *testing.T) {
 	logger = lib.InitLogger("DEBUG")
-	originalDefaultClient := http.DefaultClient
 	t.Cleanup(func() {
 		getopt.CommandLine = getopt.New()
-		http.DefaultClient = originalDefaultClient
+		// Reset to Go's pristine default rather than whatever a prior test may have left behind
+		// (`populateParams()` overwrites this package-global as a side effect)
+		http.DefaultClient = &http.Client{}
 	})
 
 	// A server that stalls indefinitely, simulating a hung/unresponsive remote endpoint.
@@ -627,10 +628,11 @@ func TestGetParameters_http_timeout_is_enforced_on_stalled_requests(t *testing.T
 // that complete well within it.
 func TestGetParameters_http_timeout_does_not_abort_requests_within_the_limit(t *testing.T) {
 	logger = lib.InitLogger("DEBUG")
-	originalDefaultClient := http.DefaultClient
 	t.Cleanup(func() {
 		getopt.CommandLine = getopt.New()
-		http.DefaultClient = originalDefaultClient
+		// Reset to Go's pristine default rather than whatever a prior test may have left behind
+		// (`populateParams()` overwrites this package-global as a side effect)
+		http.DefaultClient = &http.Client{}
 	})
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {

@@ -103,7 +103,7 @@ func IsValidHTTPTimeoutValue(seconds int64) bool {
 	return true
 }
 
-// printHTTPTimeoutError : print error message for HTTP timeout
+// notifyHTTPTimeout : notify the user if the error is a timeout error
 func notifyHTTPTimeout(err error) {
 	if errors.Is(err, context.DeadlineExceeded) {
 		logger.Warnf("HTTP request timed out. Consider increasing the timeout value using the \"--http-timeout\" flag")
