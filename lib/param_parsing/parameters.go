@@ -312,7 +312,7 @@ func initParams(params Params) Params {
 	params.DryRun = false
 	params.ForceColor = false
 	params.HelpFlag = false
-	params.HTTPTimeout = 60
+	params.HTTPTimeout = 300
 	params.InstallPath = lib.GetHomeDirectory()
 	params.LatestFlag = false
 	params.LatestPre = lib.DefaultLatest
