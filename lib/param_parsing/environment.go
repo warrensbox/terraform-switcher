@@ -9,6 +9,7 @@ import (
 	"github.com/warrensbox/terraform-switcher/lib"
 )
 
+//nolint:gocyclo
 func GetParamsFromEnvironment(params Params, getParamsFromEnvironmentHasErrored bool) (Params, bool) {
 	reflectedParams := reflect.ValueOf(&params)
 	for _, envVar := range paramMappings {
