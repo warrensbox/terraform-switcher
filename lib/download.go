@@ -187,6 +187,7 @@ func downloadFromURL(installLocation string, url string, wg *sync.WaitGroup) (st
 
 	response, err := http.Get(url) // nolint:gosec // `url' is expected to be variable
 	if err != nil {
+		notifyHTTPTimeout(err)
 		logger.Errorf("Error downloading %s: %v", url, err)
 		return "", err
 	}
@@ -208,6 +209,8 @@ func downloadFromURL(installLocation string, url string, wg *sync.WaitGroup) (st
 
 	n, err := io.Copy(output, response.Body)
 	if err != nil {
+		// http.Client.Timeout ALSO applies while reading the body
+		notifyHTTPTimeout(err)
 		logger.Errorf("Error while downloading %s: %v", url, err)
 		return "", err
 	}

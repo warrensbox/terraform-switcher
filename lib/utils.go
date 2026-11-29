@@ -2,6 +2,8 @@
 package lib
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"math"
 	"net/url"
@@ -99,6 +101,13 @@ func IsValidHTTPTimeoutValue(seconds int64) bool {
 		return false
 	}
 	return true
+}
+
+// printHTTPTimeoutError : print error message for HTTP timeout
+func notifyHTTPTimeout(err error) {
+	if errors.Is(err, context.DeadlineExceeded) {
+		logger.Warnf("HTTP request timed out. Consider increasing the timeout value using the \"--http-timeout\" flag")
+	}
 }
 
 // IsValidRemoteURL : check if the given URL is a valid remote URL
