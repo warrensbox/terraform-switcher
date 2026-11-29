@@ -62,7 +62,7 @@ func getParamsTOML(params Params) (Params, error) {
 				if reflect.TypeOf(configKeyValue).Kind() != ptype {
 					logger.Fatalf(
 						"TOML key %q is not a %s but a %s",
-						toml, ptype.String(), reflect.TypeOf(configKeyValue).Kind(), param,
+						toml, ptype.String(), reflect.TypeOf(configKeyValue).Kind(),
 					)
 				}
 
