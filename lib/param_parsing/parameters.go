@@ -175,10 +175,6 @@ func populateParams(params Params) Params {
 		logger = lib.InitLogger(params.LogLevel)
 
 		var err error
-		// Since we call `GetParamsFromEnvironment()` twice, we need to
-		// track if it has errored out already, so we don't log the
-		// same error twice
-		getParamsFromEnvironmentHasErrored := false
 		// Read configuration files
 		// TOML from Homedir
 		if tomlFileExists(params) {
@@ -205,7 +201,7 @@ func populateParams(params Params) Params {
 		}
 
 		// First pass to obtain environment variables to override product
-		params, getParamsFromEnvironmentHasErrored = GetParamsFromEnvironment(params, getParamsFromEnvironmentHasErrored)
+		params = GetParamsFromEnvironment(params)
 
 		if cliHTTPTimeoutSet {
 			params.HTTPTimeout = cliHTTPTimeout
@@ -267,7 +263,7 @@ func populateParams(params Params) Params {
 			logger.Fatalf("Failed to obtain settings from Terragrunt configuration: %v", err)
 		}
 
-		params, _ = GetParamsFromEnvironment(params, getParamsFromEnvironmentHasErrored)
+		params = GetParamsFromEnvironment(params)
 
 		// Logger config was changed by the config files. Reinitialise.
 		if params.LogLevel != oldLogLevel {

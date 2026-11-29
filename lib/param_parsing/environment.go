@@ -2,15 +2,27 @@
 package param_parsing
 
 import (
+	"fmt"
 	"os"
 	"reflect"
 	"strconv"
+	"sync"
 
 	"github.com/warrensbox/terraform-switcher/lib"
 )
 
-//nolint:gocyclo
-func GetParamsFromEnvironment(params Params, getParamsFromEnvironmentHasErrored bool) (Params, bool) {
+// `GetParamsFromEnvironment()` is called more than once per run, so warnings
+// it emits are tracked here to avoid logging the same message repeatedly
+var environmentWarningsLogged sync.Map
+
+func warnOnceFromEnvironment(format string, args ...any) {
+	message := fmt.Sprintf(format, args...)
+	if _, alreadyLogged := environmentWarningsLogged.LoadOrStore(message, struct{}{}); !alreadyLogged {
+		logger.Warn(message)
+	}
+}
+
+func GetParamsFromEnvironment(params Params) Params {
 	reflectedParams := reflect.ValueOf(&params)
 	for _, envVar := range paramMappings {
 		description := envVar.description
@@ -20,17 +32,11 @@ func GetParamsFromEnvironment(params Params, getParamsFromEnvironmentHasErrored 
 		toml := envVar.toml
 
 		if len(env) == 0 {
-			if !getParamsFromEnvironmentHasErrored {
-				logger.Warnf("Internal error: environment variable name is empty for parameter %q mapping, skipping assignment", param)
-			}
-			getParamsFromEnvironmentHasErrored = true
+			warnOnceFromEnvironment("Internal error: environment variable name is empty for parameter %q mapping, skipping assignment", param)
 			continue
 		}
 		if len(param) == 0 {
-			if !getParamsFromEnvironmentHasErrored {
-				logger.Warnf("Internal error: parameter name is empty for environment variable %q mapping, skipping assignment", env)
-			}
-			getParamsFromEnvironmentHasErrored = true
+			warnOnceFromEnvironment("Internal error: parameter name is empty for environment variable %q mapping, skipping assignment", env)
 			continue
 		}
 		if len(description) == 0 {
@@ -39,10 +45,7 @@ func GetParamsFromEnvironment(params Params, getParamsFromEnvironmentHasErrored 
 
 		paramKey := reflect.Indirect(reflectedParams).FieldByName(param)
 		if !paramKey.CanSet() {
-			if !getParamsFromEnvironmentHasErrored {
-				logger.Warnf("Internal error: parameter %q cannot be set, skipping assignment from environment variable %q", param, env)
-			}
-			getParamsFromEnvironmentHasErrored = true
+			warnOnceFromEnvironment("Internal error: parameter %q cannot be set, skipping assignment from environment variable %q", param, env)
 			continue
 		}
 
@@ -74,15 +77,12 @@ func GetParamsFromEnvironment(params Params, getParamsFromEnvironmentHasErrored 
 		case reflect.String:
 			paramKey.SetString(envVarValue)
 		default:
-			if !getParamsFromEnvironmentHasErrored {
-				logger.Warnf(
-					"Internal error: unhandled switch case for \"%T\" type of %q parameter (env var %q)",
-					ptype, param, toml,
-				)
-			}
-			getParamsFromEnvironmentHasErrored = true
+			warnOnceFromEnvironment(
+				"Internal error: unhandled switch case for \"%T\" type of %q parameter (env var %q)",
+				ptype, param, toml,
+			)
 			continue
 		}
 	}
-	return params, getParamsFromEnvironmentHasErrored
+	return params
 }
