@@ -533,7 +533,7 @@ func TestGetParameters_check_http_timeout_precedence(t *testing.T) {
 	chDir := "../../test-data/skip-integration-tests/test_precedence"
 
 	// Default value when no TOML, environment variable or CLI flag is set
-	checkExpectedHTTPTimeoutPrecedence(t, chDir, 60)
+	checkExpectedHTTPTimeoutPrecedence(t, chDir, 300)
 
 	// TOML overrides default
 	writeTestFile(t, chDir, ".tfswitch.toml", "http-timeout = 90\n")
