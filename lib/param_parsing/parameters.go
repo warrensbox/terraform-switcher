@@ -72,24 +72,28 @@ func GetParameters() Params {
 	return params
 }
 
-func setupProductParam(params *Params) {
+func setupProductParam(params *Params, loggerInst *slog.Logger) {
 	// Set defaults based on product
 	// This must be performed after TOML file, to obtain product.
 	// But the mirror URL, if set to default product URL,
 	// is used by some of the version getter methods, to
 	// obtain list of versions.
 	product := lib.GetProductById(params.Product)
-	if product == nil {
-		logger.Fatalf("Invalid \"product\" configuration value: %q", params.Product)
+	if product == nil && loggerInst != nil {
+		loggerInst.Fatalf("Invalid \"product\" configuration value: %q", params.Product)
 	} else { // Use else as there is a warning that params maybe nil, as it does not see Fatalf as a break condition
 		if params.MirrorURL == "" {
 			params.MirrorURL = product.GetDefaultMirrorUrl()
-			logger.Debugf("Default mirror URL: %q", params.MirrorURL)
+			if loggerInst != nil {
+				loggerInst.Debugf("Default mirror URL: %q", params.MirrorURL)
+			}
 		}
 
 		if params.MirrorDownloadURL == "" {
 			params.MirrorDownloadURL = product.GetDefaultDownloadMirrorURL()
-			logger.Debugf("Default download URL: %q", params.MirrorDownloadURL)
+			if loggerInst != nil {
+				loggerInst.Debugf("Default download URL: %q", params.MirrorDownloadURL)
+			}
 		}
 
 		// Set default bin directory, if not configured
@@ -195,7 +199,7 @@ func populateParams(params Params) Params {
 		// First pass to obtain environment variables to override product
 		params = GetParamsFromEnvironment(params)
 
-		setupProductParam(&params)
+		setupProductParam(&params, nil)
 
 		if params.ForceColor && params.NoColor {
 			logger.Fatal("(env) Cannot force color and disable color at the same time. Please choose either of them.")
@@ -249,6 +253,10 @@ func populateParams(params Params) Params {
 	// Parse again to overwrite anything that might be defined on the command line AND in any config file (CLI always wins)
 	getopt.Parse()
 	args := getopt.Args()
+
+	// Re-setup product for final time to handle any changes to product in CLI (that override other config sources)
+	setupProductParam(&params, logger)
+
 	if len(args) == 1 && isNotShortRun { // Disregard args if "short" run (version or help)
 		/* version provided on command line as arg */
 		logger = lib.InitLogger(params.LogLevel)
