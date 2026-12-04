@@ -108,7 +108,7 @@ func GetVersionFromTerragrunt(params Params) (Params, error) {
 			return params, nil
 		}
 
-		version, err := lib.GetSemver(params.ProductEntity, params.VersionRequirement, params.MirrorURL)
+		version, err := lib.GetSemverWithInstallPath(params.ProductEntity, params.VersionRequirement, params.MirrorURL, params.InstallPath)
 		if err != nil {
 			return params, fmt.Errorf("no version found matching %q", params.VersionRequirement)
 		}
