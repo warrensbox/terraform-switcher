@@ -35,5 +35,6 @@
 1. Create new branch and name it accordingly (e.g. `docs/Update_CHANGELOG_with_<new_release_tag>`)
 1. Run `gh changelog new --from-version <new_release_tag> --next-version <new_release_tag>` to generate CHANGELOG for new release
 1. Open `CHANGELOG.md.new`, re-arrange log entries to improve readability where you see fit and copy everything below the `The format is based on […]` line (release version with the list of changes)
+   - :warning: **NOTE**: The entry in `CHANGELOG.md.new` will also have the line with the `docs/Update_CHANGELOG_with_<…>` PR from the previous release listed. Please update this line by adjusting the version and the PR number (you can use [`gh-next-pr`](https://github.com/edgarrmondragon/gh-next-pr#gh-next-pr) GH CLI extension to print the number the next PR will get in the repository)
 1. Open [`CHANGELOG.md`](CHANGELOG.md) and paste copied data right under the `The format is based on […]` line (keep empty line between this line and pasted data)
 1. Push your changes using conventional commit messages like ``docs: Update CHANGELOG with `<new_release_tag>` ``, create PR and have someone from [CODEOWNERS](.github/CODEOWNERS) review and approve it
