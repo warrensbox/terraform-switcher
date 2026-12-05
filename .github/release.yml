@@ -9,7 +9,7 @@ changelog:
     - title: Changed
       labels:
         - backwards-incompatible
-        - depricated
+        - deprecated
         - enhancement
     - title: Fixed
       labels:
