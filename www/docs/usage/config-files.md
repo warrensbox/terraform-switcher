@@ -188,6 +188,23 @@ running scripts in CI/CD pipeline or when piping output to other commands.
 
 **NOTE**: `no-color` and `force-color` parameters are mutually exclusive.
 
+### Customize HTTP client timeout
+
+`tfswitch` defaults to a 300-second timeout for HTTP requests.
+
+The `.tfswitch.toml` file can be configured with an `http-timeout` parameter to
+specify a custom timeout value in seconds.
+
+```toml
+http-timeout = 600
+```
+
+**NOTE**: Setting `http-timeout` to `0` disables this overall request timeout;
+it does not make requests fail instantly. A request to a server that accepts the
+connection but then stops responding will wait indefinitely. Establishing the
+connection is still limited by Go's built-in connect (30 seconds) and TLS
+handshake (10 seconds) timeouts, which this setting does not control.
+
 ## Use `terragrunt.hcl` (or `root.hcl`) file
 
 If a `terragrunt.hcl` file with the terraform constraint is included in the

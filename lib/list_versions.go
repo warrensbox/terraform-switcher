@@ -176,6 +176,7 @@ func getTFURLBody(mirrorURL string) (string, error) {
 	}
 	resp, errURL := http.Get(mirrorURL) // nolint:gosec // `mirrorURL' is expected to be variable
 	if errURL != nil {
+		notifyHTTPTimeout(errURL)
 		logger.Fatalf("Error getting url: %v", errURL)
 	}
 	defer resp.Body.Close()
@@ -186,6 +187,8 @@ func getTFURLBody(mirrorURL string) (string, error) {
 
 	body, errBody := io.ReadAll(resp.Body)
 	if errBody != nil {
+		// http.Client.Timeout ALSO applies while reading the body
+		notifyHTTPTimeout(errBody)
 		logger.Fatalf("Error reading body: %v", errBody)
 	}
 

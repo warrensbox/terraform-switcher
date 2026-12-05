@@ -166,3 +166,24 @@ For example:
 export TF_VERSION="0.14.4"
 tfswitch # Will automatically switch to terraform version 0.14.4
 ```
+
+### `TF_HTTP_TIMEOUT`
+
+`TF_HTTP_TIMEOUT` environment variable can be set to override the default
+timeout for HTTP requests, in seconds.
+
+Default value is 300 seconds.
+
+For example:
+
+```bash
+export TF_HTTP_TIMEOUT="600"
+tfswitch # Will set HTTP timeout to 600 seconds
+```
+
+**NOTE**: Setting `TF_HTTP_TIMEOUT` to `0` disables this overall request
+timeout; it does not make requests fail instantly. A request to a server that
+accepts the connection but then stops responding will wait indefinitely.
+Establishing the connection is still limited by Go's built-in connect
+(30 seconds) and TLS handshake (10 seconds) timeouts, which this setting does
+not control.

@@ -206,3 +206,19 @@ tfswitch --match-version-requirement=1.10.5; echo $?
 20:41:52.372 WARNING No version requirement found to match against (version "1.10.5" is acceptable)
 0
 ```
+
+## Customize HTTP client timeout
+
+`tfswitch` defaults to a 300-second timeout for HTTP requests.
+
+You can customize the timeout by using the `--http-timeout` (`-T`) flag.
+
+```bash
+tfswitch --http-timeout 600
+```
+
+**NOTE**: Setting `--http-timeout` to `0` disables this overall request timeout;
+it does not make requests fail instantly. A request to a server that accepts the
+connection but then stops responding will wait indefinitely. Establishing the
+connection is still limited by Go's built-in connect (30 seconds) and TLS
+handshake (10 seconds) timeouts, which this setting does not control.
