@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 )
@@ -217,4 +218,29 @@ func Test_prependNewVersion(t *testing.T) {
 	assert.Equal(t, "7.7.7", recentFileData.Terraform[0])
 	assert.Equal(t, "1.2.3", recentFileData.Terraform[1])
 	assert.Equal(t, "4.5.6", recentFileData.Terraform[2])
+}
+
+func Test_addRecentDoesNotRewriteUnchangedFile(t *testing.T) {
+	logger = InitLogger("DEBUG")
+	product := GetProductById("terraform")
+	temp, err := os.MkdirTemp("", "recent-test")
+	if err != nil {
+		t.Fatalf("Could not create temporary directory: %v", err)
+	}
+	defer os.RemoveAll(temp)
+
+	addRecent("3.7.0", temp, product)
+	path := filepath.Join(temp, ".terraform.versions", "RECENT")
+
+	old := time.Unix(1_000_000, 0)
+	if err = os.Chtimes(path, old, old); err != nil {
+		t.Fatalf("Could not set mtime: %v", err)
+	}
+
+	addRecent("3.7.0", temp, product)
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatalf("Could not stat recent file: %v", err)
+	}
+	assert.True(t, info.ModTime().Equal(old), "unchanged recent list must not rewrite the file")
 }
