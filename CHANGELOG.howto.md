@@ -1,7 +1,7 @@
 # How to update CHANGELOG with info on new release
 
 > [!NOTE]
-> 📝 This guide assumes the CHANGELOG is updated **before** the new version tag is created.
+> This guide assumes the CHANGELOG is updated **before** the new version tag is created.
 
 1. [Install GH CLI](https://github.com/cli/cli?tab=readme-ov-file#installation)
    - [Configure it](https://cli.github.com/manual/#configuration) (if you haven't already)
