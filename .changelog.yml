@@ -9,7 +9,7 @@ sections:
     - new feature
   changed:
     - backwards-incompatible
-    - depricated
+    - deprecated
   fixed:
     - bug
     - bugfix

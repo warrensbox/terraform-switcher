@@ -7,6 +7,22 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) and this project adheres to [Semantic Versioning](http://semver.org).
 
+## [v1.21.0](https://github.com/warrensbox/terraform-switcher/tree/v1.21.0) - 2026-12-05
+
+[Full Changelog](https://github.com/warrensbox/terraform-switcher/compare/v1.20.0...v1.21.0)
+
+### Added
+
+- feat: Avoid rewriting RECENT when the version list is unchanged [#862](https://github.com/warrensbox/terraform-switcher/pull/862) ([josacar](https://github.com/josacar))
+- feat: Upgrade `getopt` and introduce HTTP timeout [#858](https://github.com/warrensbox/terraform-switcher/pull/858) ([yermulnik](https://github.com/yermulnik))
+- docs: Update installation documentation with Homebrew Core and build from source [#833](https://github.com/warrensbox/terraform-switcher/pull/833) ([yermulnik](https://github.com/yermulnik))
+
+### Other
+
+- docs: Update CHANGELOG with `v1.21.0` [#863](https://github.com/warrensbox/terraform-switcher/pull/863) ([yermulnik](https://github.com/yermulnik))
+- chore(dependabot): Group codeql updates together [#854](https://github.com/warrensbox/terraform-switcher/pull/854) ([yermulnik](https://github.com/yermulnik))
+- chore: replace deprecated Homebrew cask postflight hook as of GoReleaser v2.19 [#822](https://github.com/warrensbox/terraform-switcher/pull/822) ([pszypowicz](https://github.com/pszypowicz))
+
 ## [v1.20.0](https://github.com/warrensbox/terraform-switcher/tree/v1.20.0) - 2026-09-29
 
 [Full Changelog](https://github.com/warrensbox/terraform-switcher/compare/v1.19.0...v1.20.0)
