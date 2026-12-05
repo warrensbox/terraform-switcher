@@ -4,7 +4,7 @@
 > 📝 This guide assumes the CHANGELOG is updated **before** the new version tag is created.
 
 1. [Install GH CLI](https://github.com/cli/cli?tab=readme-ov-file#installation)
-   - [Configure it](https://cli.github.com/manual/#configuration) (if haven't done it ever before)
+   - [Configure it](https://cli.github.com/manual/#configuration) (if you haven't already)
 1. [Install `gh-changelog`](https://github.com/chelnak/gh-changelog?tab=readme-ov-file#installation-and-usage) GH CLI extension
    - Ensure the `.changelog.yml` file is in the root of the repository:
      ```yaml
