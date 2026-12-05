@@ -82,6 +82,13 @@ func saveRecentFile(data RecentFile, path string) {
 	bytes, err := json.Marshal(data)
 	if err != nil {
 		logger.Errorf("Could not marshal data to JSON: %v", err)
+		return
+	}
+	// Do not touch the file when the recent list did not change. Rewriting it
+	// updates the mtime and dirties otherwise immutable cache directories.
+	existing, readErr := os.ReadFile(path)
+	if readErr == nil && string(existing) == string(bytes) {
+		return
 	}
 	err = os.WriteFile(path, bytes, 0o600)
 	if err != nil {
