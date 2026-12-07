@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../static/favicon_tfswitch_16.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -566,6 +566,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#tf_http_timeout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TF_HTTP_TIMEOUT
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -897,6 +908,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#tf_http_timeout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TF_HTTP_TIMEOUT
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1052,6 +1074,20 @@ tfswitch # Will look up `terraform_version_constraint` from `tgconfig.hcl` file
 <pre><code class="language-bash">export TF_VERSION=&quot;0.14.4&quot;
 tfswitch # Will automatically switch to terraform version 0.14.4
 </code></pre>
+<h3 id="tf_http_timeout"><code>TF_HTTP_TIMEOUT</code></h3>
+<p><code>TF_HTTP_TIMEOUT</code> environment variable can be set to override the default
+timeout for HTTP requests, in seconds.</p>
+<p>Default value is 300 seconds.</p>
+<p>For example:</p>
+<pre><code class="language-bash">export TF_HTTP_TIMEOUT=&quot;600&quot;
+tfswitch # Will set HTTP timeout to 600 seconds
+</code></pre>
+<p><strong>NOTE</strong>: Setting <code>TF_HTTP_TIMEOUT</code> to <code>0</code> disables this overall request
+timeout; it does not make requests fail instantly. A request to a server that
+accepts the connection but then stops responding will wait indefinitely.
+Establishing the connection is still limited by Go's built-in connect
+(30 seconds) and TLS handshake (10 seconds) timeouts, which this setting does
+not control.</p>
 
 
 
@@ -1105,10 +1141,10 @@ tfswitch # Will automatically switch to terraform version 0.14.4
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": [], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": [], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

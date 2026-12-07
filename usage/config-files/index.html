@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../static/favicon_tfswitch_16.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -594,6 +594,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#customize-http-client-timeout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Customize HTTP client timeout
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -908,6 +919,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#customize-http-client-timeout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Customize HTTP client timeout
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1096,6 +1118,17 @@ running scripts in CI/CD pipeline or when piping output to other commands.</p>
   (non-interactive session), you can use the <code>force-color</code> parameter.</li>
 </ul>
 <p><strong>NOTE</strong>: <code>no-color</code> and <code>force-color</code> parameters are mutually exclusive.</p>
+<h3 id="customize-http-client-timeout">Customize HTTP client timeout</h3>
+<p><code>tfswitch</code> defaults to a 300-second timeout for HTTP requests.</p>
+<p>The <code>.tfswitch.toml</code> file can be configured with an <code>http-timeout</code> parameter to
+specify a custom timeout value in seconds.</p>
+<pre><code class="language-toml">http-timeout = 600
+</code></pre>
+<p><strong>NOTE</strong>: Setting <code>http-timeout</code> to <code>0</code> disables this overall request timeout;
+it does not make requests fail instantly. A request to a server that accepts the
+connection but then stops responding will wait indefinitely. Establishing the
+connection is still limited by Go's built-in connect (30 seconds) and TLS
+handshake (10 seconds) timeouts, which this setting does not control.</p>
 <h2 id="use-terragrunthcl-or-roothcl-file">Use <code>terragrunt.hcl</code> (or <code>root.hcl</code>) file</h2>
 <p>If a <code>terragrunt.hcl</code> file with the terraform constraint is included in the
 current directory, it should automatically download or switch to that terraform
@@ -1160,10 +1193,10 @@ will use the <code>terraform_version_constraint</code> defined there.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": [], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": [], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
