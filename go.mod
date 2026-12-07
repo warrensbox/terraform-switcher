@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/ProtonMail/gopenpgp/v3 v3.5.2
 	github.com/gookit/color v1.6.3
-	github.com/gookit/slog v0.7.1
+	github.com/gookit/slog v0.7.2
 	github.com/hashicorp/go-version v1.9.0
 	github.com/hashicorp/hcl/v2 v2.25.0
 	github.com/manifoldco/promptui v0.9.0
@@ -29,9 +29,9 @@ require (
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
 	github.com/go-viper/mapstructure/v2 v2.5.0 // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
-	github.com/gookit/goutil v0.8.0 // indirect
+	github.com/gookit/goutil v0.10.0 // indirect
 	github.com/gookit/gsr v0.1.1 // indirect
-	github.com/gookit/rotatefile v0.3.0 // indirect
+	github.com/gookit/rotatefile v0.3.3 // indirect
 	github.com/mitchellh/go-wordwrap v1.0.1 // indirect
 	github.com/pelletier/go-toml/v2 v2.4.3 // indirect
 	github.com/rogpeppe/go-internal v1.12.0 // indirect
