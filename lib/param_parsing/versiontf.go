@@ -162,12 +162,18 @@ func GetVersionFromVersionsTF(params Params) (Params, error) {
 	}
 
 	if params.MatchVersionRequirement == "" {
+		if pinnedVersionSatisfies(params, params.VersionRequirement) {
+			logger.Infof("Version %q from %s satisfies %s version constraint %q, skipping resolution", params.Version, params.versionSource, paramTypeVersionTF, params.VersionRequirement)
+			return params, nil
+		}
+
 		version, err2 := lib.GetSemver(params.ProductEntity, params.VersionRequirement, params.MirrorURL)
 		if err2 != nil {
 			logger.Errorf("No version found matching %q", params.VersionRequirement)
 			return params, err2
 		}
 		params.Version = version
+		params.versionSource = "" // Resolved from the constraint, not set by a lower precedence source
 		logger.Debugf("Using version from %s: %q", paramTypeVersionTF, params.Version)
 	}
 	return params, nil

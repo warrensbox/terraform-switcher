@@ -103,11 +103,17 @@ func GetVersionFromTerragrunt(params Params) (Params, error) {
 
 	// Resolve version from the found version constraint, if version match arg was not supplied
 	if params.MatchVersionRequirement == "" {
+		if pinnedVersionSatisfies(params, params.VersionRequirement) {
+			logger.Infof("Version %q from %s satisfies %s version constraint %q, skipping resolution", params.Version, params.versionSource, paramTypeTerragrunt, params.VersionRequirement)
+			return params, nil
+		}
+
 		version, err := lib.GetSemver(params.ProductEntity, params.VersionRequirement, params.MirrorURL)
 		if err != nil {
 			return params, fmt.Errorf("no version found matching %q", params.VersionRequirement)
 		}
 		params.Version = version
+		params.versionSource = "" // Resolved from the constraint, not set by a lower precedence source
 		logger.Debugf("Using version from %s configuration: %q", paramTypeTerragrunt, params.Version)
 	}
 

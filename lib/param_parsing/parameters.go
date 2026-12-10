@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/gookit/slog"
+	semver "github.com/hashicorp/go-version"
 	"github.com/pborman/getopt/v2"
 	"github.com/warrensbox/terraform-switcher/lib"
 )
@@ -51,6 +52,12 @@ type Params struct {
 	// constraints found in config files don't need to be resolved against the
 	// list of available versions (which requires a request to the mirror).
 	versionFromCLI bool
+
+	// versionSource names the lower precedence source (TOML config, env var,
+	// `.tfswitchrc` or `.terraform-version`) that set Version. It is empty when
+	// Version was not set by any of these or was resolved from a version
+	// constraint. See `pinnedVersionSatisfies()`.
+	versionSource string
 }
 
 // This is used to automatically instantiate Environment variables and TOML keys
@@ -187,10 +194,12 @@ func populateParams(params Params) Params {
 		// Read configuration files
 		// TOML from Homedir
 		if tomlFileExists(params) {
+			version := params.Version
 			params, err = getParamsTOML(params)
 			if err != nil {
 				logger.Fatalf("Failed to obtain settings from TOML config in home directory: %v", err)
 			}
+			params.trackVersionSource(version, tfSwitchTOMLFileName)
 
 			if params.ForceColor && params.NoColor {
 				logger.Fatal("(toml) Cannot force color and disable color at the same time. Please choose either of them.")
@@ -210,7 +219,9 @@ func populateParams(params Params) Params {
 		}
 
 		// First pass to obtain environment variables to override product
+		version := params.Version
 		params = GetParamsFromEnvironment(params)
+		params.trackVersionSource(version, "TF_VERSION environment variable")
 
 		if cliHTTPTimeoutSet {
 			params.HTTPTimeout = cliHTTPTimeout
@@ -249,17 +260,21 @@ func populateParams(params Params) Params {
 		}
 
 		if tfSwitchFileExists(params) {
+			version = params.Version
 			params, err = GetParamsFromTfSwitch(params)
 			if err != nil {
 				logger.Fatalf("Failed to obtain settings from \".tfswitch\" file: %v", err)
 			}
+			params.trackVersionSource(version, tfSwitchFileName)
 		}
 
 		if terraformVersionFileExists(params) {
+			version = params.Version
 			params, err = GetParamsFromTerraformVersion(params)
 			if err != nil {
 				logger.Fatalf("Failed to obtain settings from \".terraform-version\" file: %v", err)
 			}
+			params.trackVersionSource(version, terraformVersionFileName)
 		}
 
 		params, err = GetVersionFromVersionsTF(params)
@@ -316,6 +331,36 @@ func populateParams(params Params) Params {
 	}
 
 	return params
+}
+
+// trackVersionSource records source as the origin of Version if it differs from previous
+func (params *Params) trackVersionSource(previous, source string) {
+	if params.Version != previous {
+		params.versionSource = source
+	}
+}
+
+// pinnedVersionSatisfies reports whether Version was set to an exact version by a
+// lower precedence source (see `versionSource`) and satisfies the given version
+// constraint. This is checked locally, without fetching the list of versions.
+// Following `hashicorp/go-version` semantics, a pre-release version (e.g. `1.6.0-rc1`)
+// only satisfies a constraint that mentions a pre-release with the same base version.
+func pinnedVersionSatisfies(params Params, constraint string) bool {
+	if params.versionSource == "" || !lib.IsValidVersionFormat(params.Version) {
+		return false
+	}
+
+	version, err := semver.NewVersion(params.Version)
+	if err != nil {
+		return false
+	}
+
+	constraints, err := semver.NewConstraint(constraint)
+	if err != nil {
+		return false
+	}
+
+	return constraints.Check(version)
 }
 
 func initParams(params Params) Params {

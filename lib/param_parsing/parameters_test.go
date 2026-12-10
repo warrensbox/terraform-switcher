@@ -791,3 +791,214 @@ func TestGetParameters_version_from_args_skips_constraint_resolution(t *testing.
 		})
 	}
 }
+
+// An exact version set by a lower precedence source (TOML config, `.tfswitchrc`, `.terraform-version`
+// or `TF_VERSION`) that satisfies the version constraint from config files is kept as is, so the
+// constraint must not be resolved against the version list (no request to the mirror).
+func TestGetParameters_pinned_version_satisfying_constraint_skips_resolution(t *testing.T) {
+	const (
+		versionsTFContent = "terraform {\n  required_version = \">= 1.14.7\"\n}\n"
+		terragruntContent = "terraform_version_constraint = \">= 1.14.7\"\n"
+		mockVersionsBody  = `{"name":"terraform","versions":{` +
+			`"1.10.0":{"name":"terraform","version":"1.10.0"},` +
+			`"1.14.7":{"name":"terraform","version":"1.14.7"},` +
+			`"1.17.2":{"name":"terraform","version":"1.17.2"},` +
+			`"1.18.0":{"name":"terraform","version":"1.18.0"}}}`
+		latestMockVersion = "1.18.0"
+		pinnedVersion     = "1.17.2"
+		oldPinnedVersion  = "1.10.0"
+		constraint        = ">= 1.14.7"
+	)
+
+	tests := []struct {
+		name                       string
+		files                      map[string]string
+		env                        map[string]string
+		extraArgs                  []string
+		expectedVersion            string
+		expectedVersionRequirement string
+		expectedMirrorRequests     int32
+	}{
+		{
+			name:                       ".terraform-version satisfying versions.tf constraint",
+			files:                      map[string]string{".terraform-version": pinnedVersion, "versions.tf": versionsTFContent},
+			expectedVersion:            pinnedVersion,
+			expectedVersionRequirement: constraint,
+			expectedMirrorRequests:     0,
+		},
+		{
+			name:                       ".terraform-version not satisfying versions.tf constraint",
+			files:                      map[string]string{".terraform-version": oldPinnedVersion, "versions.tf": versionsTFContent},
+			expectedVersion:            latestMockVersion,
+			expectedVersionRequirement: constraint,
+			expectedMirrorRequests:     1,
+		},
+		{
+			name:                       ".tfswitchrc satisfying versions.tf constraint",
+			files:                      map[string]string{".tfswitchrc": pinnedVersion, "versions.tf": versionsTFContent},
+			expectedVersion:            pinnedVersion,
+			expectedVersionRequirement: constraint,
+			expectedMirrorRequests:     0,
+		},
+		{
+			name:                       "TOML config version satisfying versions.tf constraint",
+			files:                      map[string]string{".tfswitch.toml": "version = \"" + pinnedVersion + "\"\n", "versions.tf": versionsTFContent},
+			expectedVersion:            pinnedVersion,
+			expectedVersionRequirement: constraint,
+			expectedMirrorRequests:     0,
+		},
+		{
+			name:                       "TF_VERSION satisfying versions.tf constraint",
+			files:                      map[string]string{"versions.tf": versionsTFContent},
+			env:                        map[string]string{"TF_VERSION": pinnedVersion},
+			expectedVersion:            pinnedVersion,
+			expectedVersionRequirement: constraint,
+			expectedMirrorRequests:     0,
+		},
+		{
+			name:                       ".terraform-version satisfying Terragrunt constraint",
+			files:                      map[string]string{".terraform-version": pinnedVersion, "terragrunt.hcl": terragruntContent},
+			expectedVersion:            pinnedVersion,
+			expectedVersionRequirement: constraint,
+			expectedMirrorRequests:     0,
+		},
+		{
+			name:                       ".terraform-version not satisfying Terragrunt constraint",
+			files:                      map[string]string{".terraform-version": oldPinnedVersion, "terragrunt.hcl": terragruntContent},
+			expectedVersion:            latestMockVersion,
+			expectedVersionRequirement: constraint,
+			expectedMirrorRequests:     1,
+		},
+		{
+			name:                       ".tfswitchrc satisfying Terragrunt constraint",
+			files:                      map[string]string{".tfswitchrc": pinnedVersion, "terragrunt.hcl": terragruntContent},
+			expectedVersion:            pinnedVersion,
+			expectedVersionRequirement: constraint,
+			expectedMirrorRequests:     0,
+		},
+		{
+			name:                       "TF_VERSION satisfying Terragrunt constraint",
+			files:                      map[string]string{"terragrunt.hcl": terragruntContent},
+			env:                        map[string]string{"TF_VERSION": pinnedVersion},
+			expectedVersion:            pinnedVersion,
+			expectedVersionRequirement: constraint,
+			expectedMirrorRequests:     0,
+		},
+		{
+			name:                       ".terraform-version satisfying both versions.tf and Terragrunt constraints",
+			files:                      map[string]string{".terraform-version": pinnedVersion, "versions.tf": versionsTFContent, "terragrunt.hcl": terragruntContent},
+			expectedVersion:            pinnedVersion,
+			expectedVersionRequirement: constraint,
+			expectedMirrorRequests:     0,
+		},
+		{
+			name: "version resolved from versions.tf constraint is not treated as pinned for Terragrunt",
+			files: map[string]string{
+				".terraform-version": oldPinnedVersion,
+				"versions.tf":        "terraform {\n  required_version = \">= 1.14.7, < 1.18.0\"\n}\n",
+				"terragrunt.hcl":     "terraform_version_constraint = \">= 1.17.0\"\n",
+			},
+			expectedVersion:            latestMockVersion,
+			expectedVersionRequirement: ">= 1.17.0",
+			expectedMirrorRequests:     2,
+		},
+		{
+			name:                       "no version file with versions.tf constraint",
+			files:                      map[string]string{"versions.tf": versionsTFContent},
+			expectedVersion:            latestMockVersion,
+			expectedVersionRequirement: constraint,
+			expectedMirrorRequests:     1,
+		},
+		{
+			name:                       "non-exact version in .terraform-version",
+			files:                      map[string]string{".terraform-version": "1.17", "versions.tf": versionsTFContent},
+			expectedVersion:            latestMockVersion,
+			expectedVersionRequirement: constraint,
+			expectedMirrorRequests:     1,
+		},
+		{
+			name:                       "constraint-like version in .terraform-version",
+			files:                      map[string]string{".terraform-version": ">= 1.15.0", "versions.tf": versionsTFContent},
+			expectedVersion:            latestMockVersion,
+			expectedVersionRequirement: constraint,
+			expectedMirrorRequests:     1,
+		},
+		{
+			name:                       "pre-release version is not matched by constraint without pre-release",
+			files:                      map[string]string{".terraform-version": "1.18.0-rc1", "versions.tf": versionsTFContent},
+			expectedVersion:            latestMockVersion,
+			expectedVersionRequirement: constraint,
+			expectedMirrorRequests:     1,
+		},
+		{
+			name:                       "match version requirement with pinned version",
+			files:                      map[string]string{".terraform-version": pinnedVersion, "versions.tf": versionsTFContent},
+			extraArgs:                  []string{"--match-version-requirement=" + pinnedVersion},
+			expectedVersion:            pinnedVersion,
+			expectedVersionRequirement: constraint,
+			expectedMirrorRequests:     0,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			logger = lib.InitLogger("DEBUG")
+			t.Cleanup(func() {
+				getopt.CommandLine = getopt.New()
+				http.DefaultClient = &http.Client{}
+			})
+
+			var mirrorRequests atomic.Int32
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				mirrorRequests.Add(1)
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusOK)
+				if _, err := w.Write([]byte(mockVersionsBody)); err != nil {
+					http.Error(w, err.Error(), http.StatusInternalServerError)
+				}
+			}))
+			t.Cleanup(server.Close)
+
+			for envName, envValue := range tt.env {
+				t.Setenv(envName, envValue)
+			}
+
+			testDir := t.TempDir()
+			for fileName, fileContent := range tt.files {
+				writeTestFile(t, testDir, fileName, fileContent)
+			}
+
+			getopt.CommandLine = getopt.New()
+			os.Args = append([]string{
+				"cmd",
+				"--chdir=" + testDir,
+				"--product=terraform",
+				"--mirror=" + server.URL + "/terraform/index.json",
+			}, tt.extraArgs...)
+			parameters := Params{}
+			parameters = initParams(parameters)
+			parameters.TomlDir = testDir
+			parameters = populateParams(parameters)
+
+			if parameters.Version != tt.expectedVersion {
+				t.Errorf("Version Param was not as expected. Actual: %q, Expected: %q", parameters.Version, tt.expectedVersion)
+			}
+			if parameters.VersionRequirement != tt.expectedVersionRequirement {
+				t.Errorf("VersionRequirement Param was not as expected. Actual: %q, Expected: %q", parameters.VersionRequirement, tt.expectedVersionRequirement)
+			}
+			if actual := mirrorRequests.Load(); actual != tt.expectedMirrorRequests {
+				t.Errorf("Unexpected number of requests to the mirror. Actual: %d, Expected: %d", actual, tt.expectedMirrorRequests)
+			}
+
+			if parameters.MatchVersionRequirement != "" {
+				matched, err := MatchVersionRequirement(parameters)
+				if err != nil {
+					t.Fatalf("Unexpected error matching version requirement: %v", err)
+				}
+				if !matched {
+					t.Errorf("Expected %q to match requirement %q", parameters.MatchVersionRequirement, parameters.VersionRequirement)
+				}
+			}
+		})
+	}
+}
