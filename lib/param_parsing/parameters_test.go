@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -655,5 +656,138 @@ func TestGetParameters_http_timeout_does_not_abort_requests_within_the_limit(t *
 
 	if resp.StatusCode != http.StatusOK {
 		t.Errorf("Unexpected status code. Got: %d, expected: %d", resp.StatusCode, http.StatusOK)
+	}
+}
+
+// A version given on the command line takes highest precedence, so version constraints
+// from config files must not be resolved against the version list (no request to the mirror).
+func TestGetParameters_version_from_args_skips_constraint_resolution(t *testing.T) {
+	const (
+		versionsTFContent  = "terraform {\n  required_version = \">= 1.0.0\"\n}\n"
+		terragruntContent  = "terraform_version_constraint = \">= 1.0.0\"\n"
+		mockVersionsBody   = `{"name":"terraform","versions":{"1.0.5":{"name":"terraform","version":"1.0.5"},"1.1.0":{"name":"terraform","version":"1.1.0"}}}`
+		latestMockVersion  = "1.1.0"
+		cliVersion         = "1.0.5"
+		matchVersionArg    = "--match-version-requirement=" + cliVersion
+		constraintFromFile = ">= 1.0.0"
+	)
+
+	tests := []struct {
+		name                       string
+		fileName                   string
+		fileContent                string
+		extraArgs                  []string
+		expectedVersion            string
+		expectedVersionRequirement string
+		expectedMirrorRequests     int32
+	}{
+		{
+			name:                       "versions.tf constraint with version from args",
+			fileName:                   "versions.tf",
+			fileContent:                versionsTFContent,
+			extraArgs:                  []string{cliVersion},
+			expectedVersion:            cliVersion,
+			expectedVersionRequirement: cliVersion,
+			expectedMirrorRequests:     0,
+		},
+		{
+			name:                       "Terragrunt constraint with version from args",
+			fileName:                   "terragrunt.hcl",
+			fileContent:                terragruntContent,
+			extraArgs:                  []string{cliVersion},
+			expectedVersion:            cliVersion,
+			expectedVersionRequirement: cliVersion,
+			expectedMirrorRequests:     0,
+		},
+		{
+			name:                       "versions.tf constraint without version from args",
+			fileName:                   "versions.tf",
+			fileContent:                versionsTFContent,
+			expectedVersion:            latestMockVersion,
+			expectedVersionRequirement: constraintFromFile,
+			expectedMirrorRequests:     1,
+		},
+		{
+			name:                       "Terragrunt constraint without version from args",
+			fileName:                   "terragrunt.hcl",
+			fileContent:                terragruntContent,
+			expectedVersion:            latestMockVersion,
+			expectedVersionRequirement: constraintFromFile,
+			expectedMirrorRequests:     1,
+		},
+		{
+			name:                       "versions.tf constraint with match version requirement",
+			fileName:                   "versions.tf",
+			fileContent:                versionsTFContent,
+			extraArgs:                  []string{matchVersionArg},
+			expectedVersion:            lib.DefaultLatest,
+			expectedVersionRequirement: constraintFromFile,
+			expectedMirrorRequests:     0,
+		},
+		{
+			name:                       "Terragrunt constraint with match version requirement",
+			fileName:                   "terragrunt.hcl",
+			fileContent:                terragruntContent,
+			extraArgs:                  []string{matchVersionArg},
+			expectedVersion:            lib.DefaultLatest,
+			expectedVersionRequirement: constraintFromFile,
+			expectedMirrorRequests:     0,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			logger = lib.InitLogger("DEBUG")
+			t.Cleanup(func() {
+				getopt.CommandLine = getopt.New()
+				http.DefaultClient = &http.Client{}
+			})
+
+			var mirrorRequests atomic.Int32
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				mirrorRequests.Add(1)
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusOK)
+				if _, err := w.Write([]byte(mockVersionsBody)); err != nil {
+					http.Error(w, err.Error(), http.StatusInternalServerError)
+				}
+			}))
+			t.Cleanup(server.Close)
+
+			testDir := t.TempDir()
+			writeTestFile(t, testDir, tt.fileName, tt.fileContent)
+
+			getopt.CommandLine = getopt.New()
+			os.Args = append([]string{
+				"cmd",
+				"--chdir=" + testDir,
+				"--product=terraform",
+				"--mirror=" + server.URL + "/terraform/index.json",
+			}, tt.extraArgs...)
+			parameters := Params{}
+			parameters = initParams(parameters)
+			parameters.TomlDir = testDir
+			parameters = populateParams(parameters)
+
+			if parameters.Version != tt.expectedVersion {
+				t.Errorf("Version Param was not as expected. Actual: %q, Expected: %q", parameters.Version, tt.expectedVersion)
+			}
+			if parameters.VersionRequirement != tt.expectedVersionRequirement {
+				t.Errorf("VersionRequirement Param was not as expected. Actual: %q, Expected: %q", parameters.VersionRequirement, tt.expectedVersionRequirement)
+			}
+			if actual := mirrorRequests.Load(); actual != tt.expectedMirrorRequests {
+				t.Errorf("Unexpected number of requests to the mirror. Actual: %d, Expected: %d", actual, tt.expectedMirrorRequests)
+			}
+
+			if parameters.MatchVersionRequirement != "" {
+				matched, err := MatchVersionRequirement(parameters)
+				if err != nil {
+					t.Fatalf("Unexpected error matching version requirement: %v", err)
+				}
+				if !matched {
+					t.Errorf("Expected %q to match requirement %q", parameters.MatchVersionRequirement, parameters.VersionRequirement)
+				}
+			}
+		})
 	}
 }

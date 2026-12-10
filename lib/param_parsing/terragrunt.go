@@ -96,6 +96,11 @@ func GetVersionFromTerragrunt(params Params) (Params, error) {
 		return params, nil
 	}
 
+	if params.versionFromCLI {
+		logger.Infof("Version provided on command line, skipping resolution of %s version constraint %q", paramTypeTerragrunt, params.VersionRequirement)
+		return params, nil
+	}
+
 	// Resolve version from the found version constraint, if version match arg was not supplied
 	if params.MatchVersionRequirement == "" {
 		version, err := lib.GetSemver(params.ProductEntity, params.VersionRequirement, params.MirrorURL)

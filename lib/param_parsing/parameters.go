@@ -45,6 +45,12 @@ type Params struct {
 	Version                 string
 	VersionFlag             bool
 	VersionRequirement      string
+
+	// versionFromCLI is set when a version is given as the single positional
+	// command line argument. That version takes highest precedence, so version
+	// constraints found in config files don't need to be resolved against the
+	// list of available versions (which requires a request to the mirror).
+	versionFromCLI bool
 }
 
 // This is used to automatically instantiate Environment variables and TOML keys
@@ -154,6 +160,9 @@ func populateParams(params Params) Params {
 	cliHTTPTimeout, cliHTTPTimeoutSet := params.HTTPTimeout, getopt.IsSet("http-timeout")
 
 	isNotShortRun := !params.VersionFlag && !params.HelpFlag
+
+	// Version provided on command line as arg overrides any version resolved from config files (see below)
+	params.versionFromCLI = isNotShortRun && len(getopt.Args()) == 1
 
 	if isNotShortRun {
 		if params.ForceColor && params.NoColor {

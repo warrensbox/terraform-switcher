@@ -156,6 +156,11 @@ func GetVersionFromVersionsTF(params Params) (Params, error) {
 		return params, nil
 	}
 
+	if params.versionFromCLI {
+		logger.Infof("Version provided on command line, skipping resolution of %s version constraint %q", paramTypeVersionTF, params.VersionRequirement)
+		return params, nil
+	}
+
 	if params.MatchVersionRequirement == "" {
 		version, err2 := lib.GetSemver(params.ProductEntity, params.VersionRequirement, params.MirrorURL)
 		if err2 != nil {
