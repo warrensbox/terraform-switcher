@@ -6,8 +6,10 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/hashicorp/hcl/v2/gohcl"
+	"github.com/hashicorp/hcl/v2"
 	"github.com/hashicorp/hcl/v2/hclparse"
+	"github.com/zclconf/go-cty/cty"
+
 	"github.com/warrensbox/terraform-switcher/lib"
 )
 
@@ -15,12 +17,48 @@ import (
 var terragruntFileNames = []string{"terragrunt.hcl", "root.hcl"}
 
 const (
-	paramTypeTerragrunt        = "Terragrunt"
-	terragruntConfigEnvVarName = "TF_TERRAGRUNT_CONFIG_FILE_NAME"
+	paramTypeTerragrunt                = "Terragrunt"
+	terragruntConfigEnvVarName         = "TF_TERRAGRUNT_CONFIG_FILE_NAME"
+	terraformVersionConstraintAttrName = "terraform_version_constraint"
 )
 
-type terragruntVersionConstraints struct {
-	TerraformVersionConstraint string `hcl:"terraform_version_constraint"`
+// Only the attribute we care about is declared, everything else in the Terragrunt
+// configuration (other attributes, blocks) is ignored by `PartialContent`
+var terragruntBodySchema = &hcl.BodySchema{
+	Attributes: []hcl.AttributeSchema{
+		{Name: terraformVersionConstraintAttrName},
+	},
+}
+
+// getTerraformVersionConstraintFromTerragrunt returns the value of the top-level
+// `terraform_version_constraint` attribute, or an empty string if it is absent.
+// Diagnostics are returned when the attribute cannot be evaluated to a known string.
+func getTerraformVersionConstraintFromTerragrunt(body hcl.Body) (string, hcl.Diagnostics) {
+	content, _, diags := body.PartialContent(terragruntBodySchema)
+	if diags.HasErrors() {
+		return "", diags
+	}
+
+	attr, exists := content.Attributes[terraformVersionConstraintAttrName]
+	if !exists {
+		return "", nil
+	}
+
+	val, valDiags := attr.Expr.Value(nil)
+	if valDiags.HasErrors() {
+		return "", valDiags
+	}
+
+	if !val.IsKnown() || val.IsNull() || !val.Type().Equals(cty.String) {
+		return "", hcl.Diagnostics{{
+			Severity: hcl.DiagError,
+			Summary:  "Invalid attribute value",
+			Detail:   fmt.Sprintf("The %q attribute must be a known string value.", terraformVersionConstraintAttrName),
+			Subject:  attr.Expr.Range().Ptr(),
+		}}
+	}
+
+	return val.AsString(), nil
 }
 
 func terragruntFileNamesNew() []string {
@@ -54,7 +92,7 @@ func GetVersionFromTerragrunt(params Params) (Params, error) {
 		return params, errRelPath
 	}
 
-	var versionFromTerragrunt terragruntVersionConstraints
+	var terraformVersionConstraint string
 
 	// Iterate over possible Terragrunt files and break on first found version constraint
 	for _, terragruntFileName := range terragruntFileNamesNew() {
@@ -75,15 +113,17 @@ func GetVersionFromTerragrunt(params Params) (Params, error) {
 			logger.Errorf("Unable to parse %s HCL file %q", paramTypeTerragrunt, filePath)
 			continue
 		}
-		diagnostics = gohcl.DecodeBody(hclFile.Body, nil, &versionFromTerragrunt)
-		// Do not fail on failure to decode the body, as it may e.g. miss a required block or
-		// have an unexpected attribute, though we don't want to fail execution because of that
+		constraint, diagnostics := getTerraformVersionConstraintFromTerragrunt(hclFile.Body)
+		// Do not fail execution if the attribute cannot be evaluated (e.g. it references
+		// locals or functions, which are not supported here), just skip this file
 		if diagnostics.HasErrors() {
-			logger.Errorf(diagnostics.Error())
+			logger.Warnf("Unable to read %q from %s configuration %q: %s", terraformVersionConstraintAttrName, paramTypeTerragrunt, filePath, diagnostics.Error())
+			continue
 		}
 
-		if versionFromTerragrunt.TerraformVersionConstraint != "" {
-			params.VersionRequirement = versionFromTerragrunt.TerraformVersionConstraint
+		if constraint != "" {
+			terraformVersionConstraint = constraint
+			params.VersionRequirement = constraint
 			logger.Debugf("Version requirement from %s configuration at %q: %q", paramTypeTerragrunt, filePath, params.VersionRequirement)
 			break
 		}
@@ -92,7 +132,7 @@ func GetVersionFromTerragrunt(params Params) (Params, error) {
 	}
 
 	// No version constraint found in any Terragrunt file, return as is
-	if versionFromTerragrunt.TerraformVersionConstraint == "" {
+	if terraformVersionConstraint == "" {
 		return params, nil
 	}
 
