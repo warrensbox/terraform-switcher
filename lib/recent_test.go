@@ -220,6 +220,17 @@ func Test_prependNewVersion(t *testing.T) {
 	assert.Equal(t, "4.5.6", recentFileData.Terraform[2])
 }
 
+func TestPrependRecentVersionRemovesDuplicates(t *testing.T) {
+	product := GetProductById("terraform")
+	recentFileData := RecentFile{
+		Terraform: []string{"4.5.6", "7.7.7", "1.2.3", "1.2.3"},
+	}
+
+	prependRecentVersionToList("1.2.3", product, &recentFileData)
+
+	assert.Equal(t, []string{"1.2.3", "4.5.6", "7.7.7"}, recentFileData.Terraform)
+}
+
 func Test_addRecentDoesNotRewriteUnchangedFile(t *testing.T) {
 	logger = InitLogger("DEBUG")
 	product := GetProductById("terraform")
