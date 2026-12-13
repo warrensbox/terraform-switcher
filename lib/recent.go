@@ -26,7 +26,7 @@ func addRecent(requestedVersion string, installPath string, product Product) {
 }
 
 func prependRecentVersionToList(version string, product Product, r *RecentFile) {
-	previousVersions := product.GetRecentVersionProduct(r)
+	previousVersions := RemoveDuplicateStrings(product.GetRecentVersionProduct(r))
 	versions := make([]string, 1, len(previousVersions)+1)
 	versions[0] = version
 	for _, previousVersion := range previousVersions {
