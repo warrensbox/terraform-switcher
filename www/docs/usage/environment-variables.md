@@ -118,6 +118,40 @@ export TF_LOG_LEVEL="DEBUG"
 tfswitch # Will output debug logs
 ```
 
+### `TF_MIRROR`
+
+`TF_MIRROR` environment variable can be set to the URL of a custom mirror to
+fetch the list of available versions from.
+
+This is the same as the `-m`/`--mirror` command line parameter. See [Use custom
+mirror](commandline.md#use-custom-mirror) for the requirements to the mirror.
+
+For example:
+
+```bash
+export TF_MIRROR="https://example.jfrog.io/artifactory/terraform/versions.json"
+tfswitch # Will fetch the list of available versions from the custom mirror
+```
+
+**NOTE**: `TF_MIRROR` does not change where the binaries are downloaded from.
+Set [`TF_MIRROR_DOWNLOAD`](#tf_mirror_download) for that.
+
+### `TF_MIRROR_DOWNLOAD`
+
+`TF_MIRROR_DOWNLOAD` environment variable can be set to the URL of a custom
+mirror to download the binaries from.
+
+This is the same as the `-M`/`--mirror-download` command line parameter. See
+[Use custom mirror](commandline.md#use-custom-mirror) for the requirements to
+the mirror.
+
+For example:
+
+```bash
+export TF_MIRROR_DOWNLOAD="https://example.jfrog.io/artifactory/downloads/terraform"
+tfswitch # Will download binaries from the custom mirror
+```
+
 ### `TF_PRODUCT`
 
 `TF_PRODUCT` environment variable can be set to the desired product/tool.

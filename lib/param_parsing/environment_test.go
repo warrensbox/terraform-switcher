@@ -115,6 +115,32 @@ func TestGetParamsFromEnvironment_http_timeout_from_env(t *testing.T) {
 	}
 }
 
+func TestGetParamsFromEnvironment_mirror_from_env(t *testing.T) {
+	logger = lib.InitLogger("DEBUG")
+	var params Params
+	expected := "https://mirror-from-env.example.com/terraform/index.json"
+	_ = os.Setenv("TF_MIRROR", expected)
+	params = initParams(params)
+	params = GetParamsFromEnvironment(params)
+	_ = os.Unsetenv("TF_MIRROR")
+	if params.MirrorURL != expected {
+		t.Errorf("Determined mirror URL is not matching. Got %q, expected %q", params.MirrorURL, expected)
+	}
+}
+
+func TestGetParamsFromEnvironment_mirror_download_from_env(t *testing.T) {
+	logger = lib.InitLogger("DEBUG")
+	var params Params
+	expected := "https://mirror-from-env.example.com/terraform"
+	_ = os.Setenv("TF_MIRROR_DOWNLOAD", expected)
+	params = initParams(params)
+	params = GetParamsFromEnvironment(params)
+	_ = os.Unsetenv("TF_MIRROR_DOWNLOAD")
+	if params.MirrorDownloadURL != expected {
+		t.Errorf("Determined download mirror URL is not matching. Got %q, expected %q", params.MirrorDownloadURL, expected)
+	}
+}
+
 func TestInvalidHTTPTimeoutEnvVarOutput(t *testing.T) {
 	envVarName := "TF_HTTP_TIMEOUT"
 	_ = os.Setenv(envVarName, "-1")

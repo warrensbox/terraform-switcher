@@ -62,6 +62,8 @@ var paramMappings = []struct {
 	{param: "HTTPTimeout", ptype: reflect.Int64, env: "TF_HTTP_TIMEOUT", toml: "http-timeout", description: "HTTP client timeout in seconds"},
 	{param: "InstallPath", ptype: reflect.String, env: "TF_INSTALL_PATH", toml: "install", description: "Custom install path"},
 	{param: "LogLevel", ptype: reflect.String, env: "TF_LOG_LEVEL", toml: "log-level", description: "Log level"},
+	{param: "MirrorDownloadURL", ptype: reflect.String, env: "TF_MIRROR_DOWNLOAD", toml: "mirror-download", description: "Download mirror URL"},
+	{param: "MirrorURL", ptype: reflect.String, env: "TF_MIRROR", toml: "mirror", description: "Mirror URL"},
 	{param: "NoColor", ptype: reflect.Bool, env: "NO_COLOR", toml: "no-color", description: "Disable color output"},
 	{param: "Product", ptype: reflect.String, env: "TF_PRODUCT", toml: "product", description: "Product"},
 	{param: "Version", ptype: reflect.String, env: "TF_VERSION", toml: "version", description: "Version"},
@@ -152,6 +154,8 @@ func populateParams(params Params) Params {
 	// Parse the command line parameters to fetch stuff like chdir
 	getopt.Parse()
 	cliHTTPTimeout, cliHTTPTimeoutSet := params.HTTPTimeout, getopt.IsSet("http-timeout")
+	cliMirrorURL, cliMirrorURLSet := params.MirrorURL, getopt.IsSet("mirror")
+	cliMirrorDownloadURL, cliMirrorDownloadURLSet := params.MirrorDownloadURL, getopt.IsSet("mirror-download")
 
 	isNotShortRun := !params.VersionFlag && !params.HelpFlag
 
@@ -218,6 +222,14 @@ func populateParams(params Params) Params {
 		logger.Debugf("Setting HTTP client timeout to %d %s", params.HTTPTimeout, valHTTPTimeout)
 		http.DefaultClient = &http.Client{
 			Timeout: time.Duration(params.HTTPTimeout) * time.Second,
+		}
+
+		// Restore CLI values early: version constraints below are resolved using the mirror URL
+		if cliMirrorURLSet {
+			params.MirrorURL = cliMirrorURL
+		}
+		if cliMirrorDownloadURLSet {
+			params.MirrorDownloadURL = cliMirrorDownloadURL
 		}
 
 		setupProductParam(&params)

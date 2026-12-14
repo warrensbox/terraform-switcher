@@ -1,0 +1,2 @@
+mirror = "https://mirror-from-toml.example.com/terraform/index.json"
+mirror-download = "https://mirror-from-toml.example.com/terraform"

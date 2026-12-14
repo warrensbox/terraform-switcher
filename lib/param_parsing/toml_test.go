@@ -119,6 +119,30 @@ func TestGetParamsTOML_http_timeout(t *testing.T) {
 	}
 }
 
+func TestGetParamsTOML_mirror(t *testing.T) {
+	expected := "https://mirror-from-toml.example.com/terraform/index.json"
+	params, err := prepare("../../test-data/skip-integration-tests/test_tfswitchtoml_mirror")
+	if err != nil {
+		t.Fatalf("Got error: %v", err)
+	}
+	actual := params.MirrorURL
+	if actual != expected {
+		t.Errorf("%s not matching. Got %q, expected %q", "MirrorURL", actual, expected)
+	}
+}
+
+func TestGetParamsTOML_mirror_download(t *testing.T) {
+	expected := "https://mirror-from-toml.example.com/terraform"
+	params, err := prepare("../../test-data/skip-integration-tests/test_tfswitchtoml_mirror")
+	if err != nil {
+		t.Fatalf("Got error: %v", err)
+	}
+	actual := params.MirrorDownloadURL
+	if actual != expected {
+		t.Errorf("%s not matching. Got %q, expected %q", "MirrorDownloadURL", actual, expected)
+	}
+}
+
 func TestGetParamsTOML_no_file(t *testing.T) {
 	params, err := prepare("../../test-data/skip-integration-tests/test_no_file")
 	if err != nil {
