@@ -27,9 +27,13 @@ func addRecent(requestedVersion string, installPath string, product Product) {
 
 func prependRecentVersionToList(version string, product Product, r *RecentFile) {
 	previousVersions := RemoveDuplicateStrings(product.GetRecentVersionProduct(r))
-	versions := make([]string, 1, len(previousVersions)+1)
+	versions := make([]string, 1, min(len(previousVersions)+1, maxRecentVersions))
 	versions[0] = version
 	for _, previousVersion := range previousVersions {
+		if len(versions) == maxRecentVersions {
+			logger.Debugf("Recent %s versions list is capped at %d elements", product.GetName(), maxRecentVersions)
+			break
+		}
 		if previousVersion != version {
 			versions = append(versions, previousVersion)
 		}

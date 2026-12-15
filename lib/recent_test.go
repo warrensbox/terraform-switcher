@@ -1,6 +1,7 @@
 package lib
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -229,6 +230,29 @@ func TestPrependRecentVersionRemovesDuplicates(t *testing.T) {
 	prependRecentVersionToList("1.2.3", product, &recentFileData)
 
 	assert.Equal(t, []string{"1.2.3", "4.5.6", "7.7.7"}, recentFileData.Terraform)
+}
+
+func TestPrependRecentVersionCapsListLength(t *testing.T) {
+	logger = InitLogger("DEBUG")
+	product := GetProductById("terraform")
+	var previousVersions []string
+	for i := range maxRecentVersions + 36 {
+		previousVersions = append(previousVersions, fmt.Sprintf("1.%d.0", i))
+	}
+	recentFileData := RecentFile{Terraform: previousVersions}
+
+	prependRecentVersionToList("9.9.9", product, &recentFileData)
+
+	assert.Equal(t, maxRecentVersions, len(recentFileData.Terraform))
+	assert.Equal(t, "9.9.9", recentFileData.Terraform[0])
+	assert.Equal(t, previousVersions[:maxRecentVersions-1], recentFileData.Terraform[1:])
+
+	prependRecentVersionToList("1.5.0", product, &recentFileData)
+
+	assert.Equal(t, maxRecentVersions, len(recentFileData.Terraform))
+	assert.Equal(t, "1.5.0", recentFileData.Terraform[0])
+	assert.Equal(t, "9.9.9", recentFileData.Terraform[1])
+	assert.NotContains(t, recentFileData.Terraform[1:], "1.5.0")
 }
 
 func Test_addRecentDoesNotRewriteUnchangedFile(t *testing.T) {
