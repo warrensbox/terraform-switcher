@@ -3,6 +3,8 @@ package lib
 
 import (
 	"fmt"
+	"path/filepath"
+	"regexp"
 	"sort"
 
 	semver "github.com/hashicorp/go-version"
@@ -18,6 +20,25 @@ func GetSemver(product Product, tfconstraint string, mirrorURL string) (string, 
 	logger.Infof("Reading required version from constraint: %q", tfconstraint)
 	tfversion, err := SemVerParser(&tfconstraint, tflist)
 	return tfversion, err
+}
+
+// Exact version constraint (e.g. "1.2.3", "= 1.2.3", "v1.2.3") with no other constraints
+var regexExactConstraint = regexp.MustCompile(`^\s*=?\s*v?(` + regexSemVer.Full.String() + `)\s*$`)
+
+// GetSemverWithInstallPath : same as GetSemver, but an exact version constraint whose binary is
+// already installed under installPath is returned without fetching the list of versions
+func GetSemverWithInstallPath(product Product, tfconstraint, mirrorURL, installPath string) (string, error) {
+	if match := regexExactConstraint.FindStringSubmatch(tfconstraint); match != nil {
+		if exactVersion, err := semver.NewVersion(match[1]); err == nil {
+			tfversion := exactVersion.String()
+			binPath := ConvertExecutableExt(filepath.Join(installPath, InstallDir, product.GetVersionPrefix()+tfversion))
+			if validVersionFormat(tfversion) && CheckFileExist(binPath) {
+				logger.Infof("Exact version %q from constraint %q is already installed", tfversion, tfconstraint)
+				return tfversion, nil
+			}
+		}
+	}
+	return GetSemver(product, tfconstraint, mirrorURL)
 }
 
 // SemVerParser  : Goes through the list of versions, returns a valid version for constraint provided

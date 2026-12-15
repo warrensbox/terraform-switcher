@@ -2,7 +2,11 @@
 package param_parsing
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"os"
+	"path/filepath"
+	"sync/atomic"
 	"testing"
 
 	"github.com/hashicorp/go-version"
@@ -191,5 +195,62 @@ func TestGetVersionFromTerragrunt_erroneous_file(t *testing.T) {
 	expected := ""
 	if params.Version != expected {
 		t.Fatalf("Expected version %q, got %q", expected, params.Version)
+	}
+}
+
+func TestGetVersionFromTerragrunt_exact_installed_version_skips_list_fetch(t *testing.T) {
+	logger = lib.InitLogger("DEBUG")
+	tests := []struct {
+		name        string
+		installed   bool
+		wantFetches int32
+	}{
+		{"exact version installed", true, 0},
+		{"exact version not installed", false, 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var fetches atomic.Int32
+			mirror := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				fetches.Add(1)
+				if _, err := w.Write([]byte(`<a href="/terraform/1.17.3/">terraform_1.17.3</a><a href="/terraform/1.17.2/">terraform_1.17.2</a>`)); err != nil {
+					http.Error(w, err.Error(), http.StatusInternalServerError)
+				}
+			}))
+			defer mirror.Close()
+
+			moduleDir := t.TempDir()
+			if err := os.WriteFile(filepath.Join(moduleDir, "terragrunt.hcl"), []byte("terraform_version_constraint = \"= 1.17.2\"\n"), 0o600); err != nil {
+				t.Fatalf("Could not write terragrunt.hcl: %v", err)
+			}
+			installPath := t.TempDir()
+			if tt.installed {
+				binPath := lib.ConvertExecutableExt(filepath.Join(installPath, lib.InstallDir, "terraform_1.17.2"))
+				if err := os.MkdirAll(filepath.Dir(binPath), 0o755); err != nil {
+					t.Fatalf("Could not create install dir: %v", err)
+				}
+				if err := os.WriteFile(binPath, []byte("fake"), 0o600); err != nil {
+					t.Fatalf("Could not write fake binary: %v", err)
+				}
+			}
+
+			var params Params
+			params = initParams(params)
+			params.ChDirPath = moduleDir
+			params.InstallPath = installPath
+			params.Product = "terraform"
+			setupProductParam(&params)
+			params.MirrorURL = mirror.URL
+			params, err := GetVersionFromTerragrunt(params)
+			if err != nil {
+				t.Fatalf("Unexpected error: %v", err)
+			}
+			if params.Version != "1.17.2" {
+				t.Errorf("Expected version %q, got %q", "1.17.2", params.Version)
+			}
+			if got := fetches.Load(); got != tt.wantFetches {
+				t.Errorf("Expected %d version list fetch(es), got %d", tt.wantFetches, got)
+			}
+		})
 	}
 }
