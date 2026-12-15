@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/ProtonMail/gopenpgp/v3 v3.5.2
 	github.com/gookit/color v1.6.3
-	github.com/gookit/slog v0.7.2
+	github.com/gookit/slog v0.7.3
 	github.com/hashicorp/go-version v1.9.0
 	github.com/hashicorp/hcl/v2 v2.25.0
 	github.com/manifoldco/promptui v0.9.0
@@ -14,8 +14,8 @@ require (
 	github.com/spf13/viper v1.21.0
 	github.com/stretchr/testify v1.12.1
 	github.com/zclconf/go-cty v1.20.0
-	golang.org/x/sys v0.50.0
-	golang.org/x/term v0.48.0
+	golang.org/x/sys v0.51.0
+	golang.org/x/term v0.49.0
 )
 
 require (
