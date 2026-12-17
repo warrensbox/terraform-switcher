@@ -657,3 +657,95 @@ func TestGetParameters_http_timeout_does_not_abort_requests_within_the_limit(t *
 		t.Errorf("Unexpected status code. Got: %d, expected: %d", resp.StatusCode, http.StatusOK)
 	}
 }
+
+func checkExpectedMirrorPrecedence(t *testing.T, baseDir, expectedMirrorURL, expectedMirrorDownloadURL string, args ...string) {
+	t.Helper()
+	getopt.CommandLine = getopt.New()
+	os.Args = append([]string{"cmd", "--chdir=" + baseDir}, args...)
+	parameters := Params{}
+	parameters = initParams(parameters)
+	parameters.TomlDir = baseDir
+	parameters = populateParams(parameters)
+	if parameters.MirrorURL != expectedMirrorURL {
+		t.Errorf("MirrorURL Param was not as expected. Actual: %q, Expected: %q", parameters.MirrorURL, expectedMirrorURL)
+	}
+	if parameters.MirrorDownloadURL != expectedMirrorDownloadURL {
+		t.Errorf("MirrorDownloadURL Param was not as expected. Actual: %q, Expected: %q", parameters.MirrorDownloadURL, expectedMirrorDownloadURL)
+	}
+}
+
+func TestGetParameters_check_mirror_precedence(t *testing.T) {
+	logger = lib.InitLogger("DEBUG")
+	t.Cleanup(func() {
+		getopt.CommandLine = getopt.New()
+	})
+	tempDir := t.TempDir()
+	t.Setenv("TF_PRODUCT", "opentofu")
+	product := lib.GetProductById("opentofu")
+
+	// Product defaults
+	checkExpectedMirrorPrecedence(t, tempDir, product.GetDefaultMirrorUrl(), product.GetDefaultDownloadMirrorURL())
+
+	// Only one of the two is set
+	writeTestFile(t, tempDir, ".tfswitch.toml", "mirror = \"https://toml.example.com/api.json\"\n")
+	checkExpectedMirrorPrecedence(t, tempDir, "https://toml.example.com/api.json", product.GetDefaultDownloadMirrorURL())
+
+	tfSwitchTOMLContent := `
+mirror = "https://toml.example.com/api.json"
+mirror-download = "https://toml.example.com/download"
+`
+	writeTestFile(t, tempDir, ".tfswitch.toml", tfSwitchTOMLContent)
+	checkExpectedMirrorPrecedence(t, tempDir, "https://toml.example.com/api.json", "https://toml.example.com/download")
+
+	t.Setenv("TF_MIRROR", "https://env.example.com/api.json")
+	checkExpectedMirrorPrecedence(t, tempDir, "https://env.example.com/api.json", "https://toml.example.com/download")
+	t.Setenv("TF_MIRROR_DOWNLOAD", "https://env.example.com/download")
+	checkExpectedMirrorPrecedence(t, tempDir, "https://env.example.com/api.json", "https://env.example.com/download")
+
+	checkExpectedMirrorPrecedence(t, tempDir, "https://cli.example.com/api.json", "https://env.example.com/download",
+		"--mirror=https://cli.example.com/api.json")
+	checkExpectedMirrorPrecedence(t, tempDir, "https://cli.example.com/api.json", "https://cli.example.com/download",
+		"--mirror=https://cli.example.com/api.json", "--mirror-download=https://cli.example.com/download")
+}
+
+// Constraints are resolved before CLI flags are parsed again, so checking MirrorURL alone is not enough
+func TestGetParameters_version_constraint_uses_mirror_with_highest_precedence(t *testing.T) {
+	logger = lib.InitLogger("DEBUG")
+	t.Cleanup(func() {
+		getopt.CommandLine = getopt.New()
+		http.DefaultClient = &http.Client{}
+	})
+	t.Setenv("TF_PRODUCT", "terraform")
+
+	// Each mirror has a single version, so the resolved version tells which one was used
+	newMirror := func(version string) string {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			_, _ = fmt.Fprintf(w, `{"versions": {%q: {}}}`, version)
+		}))
+		t.Cleanup(server.Close)
+		return server.URL + "/index.json"
+	}
+	tomlMirror, envMirror, cliMirror := newMirror("1.0.1"), newMirror("1.0.2"), newMirror("1.0.3")
+
+	tempDir := t.TempDir()
+	writeTestFile(t, tempDir, "main.tf", "terraform {\n  required_version = \"~> 1.0.0\"\n}\n")
+	writeTestFile(t, tempDir, ".tfswitch.toml", fmt.Sprintf("mirror = %q\n", tomlMirror))
+
+	checkVersion := func(expectedVersion string, args ...string) {
+		t.Helper()
+		getopt.CommandLine = getopt.New()
+		os.Args = append([]string{"cmd", "--chdir=" + tempDir}, args...)
+		parameters := Params{}
+		parameters = initParams(parameters)
+		parameters.TomlDir = tempDir
+		parameters = populateParams(parameters)
+		if parameters.Version != expectedVersion {
+			t.Errorf("Version Param was not as expected. Actual: %q, Expected: %q", parameters.Version, expectedVersion)
+		}
+	}
+
+	checkVersion("1.0.1")
+	t.Setenv("TF_MIRROR", envMirror)
+	checkVersion("1.0.2")
+	checkVersion("1.0.3", "--mirror="+cliMirror)
+}

@@ -110,6 +110,13 @@ tfswitch --mirror https://example.jfrog.io/artifactory/terraform/versions.json \
   --mirror-download https://example.jfrog.io/artifactory/downloads/terraform
 ```
 
+Mirror URLs can also be set via the [`.tfswitch.toml`
+file](config-files.md#setting-custom-mirror) or via the
+[`TF_MIRROR`](environment-variables.md#tf_mirror) and
+[`TF_MIRROR_DOWNLOAD`](environment-variables.md#tf_mirror_download) environment
+variables. Command line parameters take precedence over environment variables,
+which in turn take precedence over the `.tfswitch.toml` file.
+
 ## Install to non-default location
 
 By default `tfswitch` will download the Terraform binary to the user home

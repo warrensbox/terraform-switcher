@@ -174,6 +174,27 @@ install = "/var/cache"
 - Current user must have write permissions to the target directory
 - If the target directory does not exist, `tfswitch` will create it
 
+### Setting custom mirror
+
+`tfswitch` defaults to the official mirrors of the selected product.  
+The `.tfswitch.toml` file can be configured with the `mirror` and
+`mirror-download` parameters to use custom mirrors:
+
+```toml
+mirror = "https://example.jfrog.io/artifactory/terraform/versions.json"
+mirror-download = "https://example.jfrog.io/artifactory/downloads/terraform"
+```
+
+- `mirror` is the URL for fetching the list of available versions.
+- `mirror-download` is the URL for downloading the binaries.
+- Each parameter can be used independently. The one that is not set uses the
+  default of the selected product.
+- See [Use custom mirror](commandline.md#use-custom-mirror) for the requirements
+  to the mirrors.
+
+**NOTE**: Custom mirrors apply to whichever product is selected. If you switch
+to another product (e.g. with `--product`), override the mirrors accordingly.
+
 ### Disabling color output / Forcing color output
 
 `tfswitch` defaults to color output if the terminal supports it and if the TTY
