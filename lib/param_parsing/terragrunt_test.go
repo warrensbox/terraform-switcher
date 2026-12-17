@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-version"
+	"github.com/hashicorp/hcl/v2/hclparse"
 	"github.com/warrensbox/terraform-switcher/lib"
 )
 
@@ -191,5 +192,69 @@ func TestGetVersionFromTerragrunt_erroneous_file(t *testing.T) {
 	expected := ""
 	if params.Version != expected {
 		t.Fatalf("Expected version %q, got %q", expected, params.Version)
+	}
+}
+
+// Other valid Terragrunt attributes and blocks must not produce diagnostics
+// See https://github.com/warrensbox/terraform-switcher/issues/865
+func TestGetTerraformVersionConstraintFromTerragrunt_full_config(t *testing.T) {
+	hclFile, diags := hclparse.NewParser().ParseHCLFile("../../test-data/skip-integration-tests/test_terragrunt_full_config/root.hcl")
+	if diags.HasErrors() {
+		t.Fatalf("Unexpected parse error: %v", diags.Error())
+	}
+	constraint, diags := getTerraformVersionConstraintFromTerragrunt(hclFile.Body)
+	if len(diags) != 0 {
+		t.Fatalf("Unexpected diagnostics: %v", diags.Error())
+	}
+	expected := ">= 0.13, < 0.14"
+	if constraint != expected {
+		t.Fatalf("Expected constraint %q, got %q", expected, constraint)
+	}
+}
+
+func TestGetVersionFromTerragrunt_full_config(t *testing.T) {
+	var params Params
+	logger = lib.InitLogger("DEBUG")
+	params = initParams(params)
+	params.ChDirPath = "../../test-data/skip-integration-tests/test_terragrunt_full_config"
+	params.Product = "terraform"
+	setupProductParam(&params)
+	params.MirrorURL = params.ProductEntity.GetDefaultMirrorUrl()
+	params, err := GetVersionFromTerragrunt(params)
+	if err != nil {
+		t.Fatalf("Unexpected error: %v", err)
+	}
+	v1, v1Err := version.NewVersion("0.13")
+	if v1Err != nil {
+		t.Fatalf("Error parsing v1 version: %v", v1Err)
+	}
+	v2, v2Err := version.NewVersion("0.14")
+	if v2Err != nil {
+		t.Fatalf("Error parsing v2 version: %v", v2Err)
+	}
+	actualVersion, actualVersionErr := version.NewVersion(params.Version)
+	if actualVersionErr != nil {
+		t.Fatalf("Error parsing actualVersion version: %v", actualVersionErr)
+	}
+	if !actualVersion.GreaterThanOrEqual(v1) || !actualVersion.LessThan(v2) {
+		t.Fatalf("Determined version %q is not between %q and %q", actualVersion, v1, v2)
+	}
+}
+
+// Constraints referencing locals cannot be evaluated, file must be skipped gracefully
+func TestGetVersionFromTerragrunt_expression(t *testing.T) {
+	var params Params
+	logger = lib.InitLogger("DEBUG")
+	params = initParams(params)
+	params.ChDirPath = "../../test-data/skip-integration-tests/test_terragrunt_expression"
+	params.Product = "terraform"
+	setupProductParam(&params)
+	params.MirrorURL = params.ProductEntity.GetDefaultMirrorUrl()
+	params, err := GetVersionFromTerragrunt(params)
+	if err != nil {
+		t.Fatalf("Unexpected error: %v", err)
+	}
+	if params.Version != "" {
+		t.Fatalf("Version should be empty, got %q", params.Version)
 	}
 }
