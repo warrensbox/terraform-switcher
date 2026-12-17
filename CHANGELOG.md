@@ -7,6 +7,23 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) and this project adheres to [Semantic Versioning](http://semver.org).
 
+## [v1.22.0](https://github.com/warrensbox/terraform-switcher/tree/v1.22.0) - 2026-12-17
+
+[Full Changelog](https://github.com/warrensbox/terraform-switcher/compare/ee6ab3adac79d07213e5c8e35022c4dd04d68a1a...v1.22.0)
+
+### Added
+
+- feat(mirror): Allow setting mirror URLs via TOML and env vars [#873](https://github.com/warrensbox/terraform-switcher/pull/873) ([shedimon](https://github.com/shedimon))
+
+### Fixed
+
+- fix(recent): do not panic when the RECENT file lists a version twice [#869](https://github.com/warrensbox/terraform-switcher/pull/869) ([Branson404](https://github.com/Branson404))
+- fix(terragrunt): Ignore non-version settings in Terragrunt config [#866](https://github.com/warrensbox/terraform-switcher/pull/866) ([yermulnik](https://github.com/yermulnik))
+
+### Other
+
+- docs: Update CHANGELOG with `v1.22.0` [#875](https://github.com/warrensbox/terraform-switcher/pull/875) ([yermulnik](https://github.com/yermulnik))
+
 ## [v1.21.0](https://github.com/warrensbox/terraform-switcher/tree/v1.21.0) - 2026-12-05
 
 [Full Changelog](https://github.com/warrensbox/terraform-switcher/compare/v1.20.0...v1.21.0)
