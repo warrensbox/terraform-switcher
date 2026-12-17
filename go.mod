@@ -7,7 +7,7 @@ require (
 	github.com/gookit/color v1.6.3
 	github.com/gookit/slog v0.7.3
 	github.com/hashicorp/go-version v1.9.0
-	github.com/hashicorp/hcl/v2 v2.25.0
+	github.com/hashicorp/hcl/v2 v2.26.0
 	github.com/manifoldco/promptui v0.9.0
 	github.com/mitchellh/go-homedir v1.1.0
 	github.com/pborman/getopt/v2 v2.2.0
