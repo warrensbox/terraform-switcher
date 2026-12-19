@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../static/favicon_tfswitch_16.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -53,7 +53,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1123,6 +1123,12 @@ default download mirror:</p>
 <pre><code class="language-bash">tfswitch --mirror https://example.jfrog.io/artifactory/terraform/versions.json \
   --mirror-download https://example.jfrog.io/artifactory/downloads/terraform
 </code></pre>
+<p>Mirror URLs can also be set via the <a href="../config-files/#setting-custom-mirror"><code>.tfswitch.toml</code>
+file</a> or via the
+<a href="../environment-variables/#tf_mirror"><code>TF_MIRROR</code></a> and
+<a href="../environment-variables/#tf_mirror_download"><code>TF_MIRROR_DOWNLOAD</code></a> environment
+variables. Command line parameters take precedence over environment variables,
+which in turn take precedence over the <code>.tfswitch.toml</code> file.</p>
 <h2 id="install-to-non-default-location">Install to non-default location</h2>
 <p>By default <code>tfswitch</code> will download the Terraform binary to the user home
 directory under this path: <code>$HOME/.terraform.versions</code></p>

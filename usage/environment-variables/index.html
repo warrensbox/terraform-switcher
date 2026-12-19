@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../static/favicon_tfswitch_16.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -53,7 +53,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -534,6 +534,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#tf_mirror" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TF_MIRROR
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tf_mirror_download" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TF_MIRROR_DOWNLOAD
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#tf_product" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -876,6 +898,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#tf_mirror" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TF_MIRROR
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tf_mirror_download" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TF_MIRROR_DOWNLOAD
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#tf_product" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1039,6 +1083,27 @@ tfswitch # Will download actual binary to /var/cache/.terraform.versions/
 <p>For example:</p>
 <pre><code class="language-bash">export TF_LOG_LEVEL=&quot;DEBUG&quot;
 tfswitch # Will output debug logs
+</code></pre>
+<h3 id="tf_mirror"><code>TF_MIRROR</code></h3>
+<p><code>TF_MIRROR</code> environment variable can be set to the URL of a custom mirror to
+fetch the list of available versions from.</p>
+<p>This is the same as the <code>-m</code>/<code>--mirror</code> command line parameter. See <a href="../commandline/#use-custom-mirror">Use custom
+mirror</a> for the requirements to the mirror.</p>
+<p>For example:</p>
+<pre><code class="language-bash">export TF_MIRROR=&quot;https://example.jfrog.io/artifactory/terraform/versions.json&quot;
+tfswitch # Will fetch the list of available versions from the custom mirror
+</code></pre>
+<p><strong>NOTE</strong>: <code>TF_MIRROR</code> does not change where the binaries are downloaded from.
+Set <a href="#tf_mirror_download"><code>TF_MIRROR_DOWNLOAD</code></a> for that.</p>
+<h3 id="tf_mirror_download"><code>TF_MIRROR_DOWNLOAD</code></h3>
+<p><code>TF_MIRROR_DOWNLOAD</code> environment variable can be set to the URL of a custom
+mirror to download the binaries from.</p>
+<p>This is the same as the <code>-M</code>/<code>--mirror-download</code> command line parameter. See
+<a href="../commandline/#use-custom-mirror">Use custom mirror</a> for the requirements to
+the mirror.</p>
+<p>For example:</p>
+<pre><code class="language-bash">export TF_MIRROR_DOWNLOAD=&quot;https://example.jfrog.io/artifactory/downloads/terraform&quot;
+tfswitch # Will download binaries from the custom mirror
 </code></pre>
 <h3 id="tf_product"><code>TF_PRODUCT</code></h3>
 <p><code>TF_PRODUCT</code> environment variable can be set to the desired product/tool.</p>

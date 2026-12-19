@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../static/favicon_tfswitch_16.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -53,7 +53,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -584,6 +584,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#setting-custom-mirror" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setting custom mirror
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#disabling-color-output-forcing-color-output" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -909,6 +920,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#setting-custom-mirror" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setting custom mirror
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#disabling-color-output-forcing-color-output" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1107,6 +1129,23 @@ specify the parent directory for <code>.terraform.versions</code> directory.</p>
 <li>Current user must have write permissions to the target directory</li>
 <li>If the target directory does not exist, <code>tfswitch</code> will create it</li>
 </ul>
+<h3 id="setting-custom-mirror">Setting custom mirror</h3>
+<p><code>tfswitch</code> defaults to the official mirrors of the selected product.<br />
+The <code>.tfswitch.toml</code> file can be configured with the <code>mirror</code> and
+<code>mirror-download</code> parameters to use custom mirrors:</p>
+<pre><code class="language-toml">mirror = &quot;https://example.jfrog.io/artifactory/terraform/versions.json&quot;
+mirror-download = &quot;https://example.jfrog.io/artifactory/downloads/terraform&quot;
+</code></pre>
+<ul>
+<li><code>mirror</code> is the URL for fetching the list of available versions.</li>
+<li><code>mirror-download</code> is the URL for downloading the binaries.</li>
+<li>Each parameter can be used independently. The one that is not set uses the
+  default of the selected product.</li>
+<li>See <a href="../commandline/#use-custom-mirror">Use custom mirror</a> for the requirements
+  to the mirrors.</li>
+</ul>
+<p><strong>NOTE</strong>: Custom mirrors apply to whichever product is selected. If you switch
+to another product (e.g. with <code>--product</code>), override the mirrors accordingly.</p>
 <h3 id="disabling-color-output-forcing-color-output">Disabling color output / Forcing color output</h3>
 <p><code>tfswitch</code> defaults to color output if the terminal supports it and if the TTY
 is allocated (interactive session).</p>
