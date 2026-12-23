@@ -213,7 +213,9 @@ func TestGetTFLatestFromDirectoryIndex(t *testing.T) {
 </html>
 `
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = w.Write([]byte(directoryIndex))
+		if _, err := w.Write([]byte(directoryIndex)); err != nil {
+			t.Errorf("Failed to write response: %v", err)
+		}
 	}))
 	defer server.Close()
 	product := GetProductById("terraform")
