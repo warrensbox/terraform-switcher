@@ -7,9 +7,21 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) and this project adheres to [Semantic Versioning](http://semver.org).
 
+## [v1.23.0](https://github.com/warrensbox/terraform-switcher/tree/v1.23.0) - 2027-01-02
+
+[Full Changelog](https://github.com/warrensbox/terraform-switcher/compare/v1.22.0...v1.23.0)
+
+### Fixed
+
+- fix(mirror): sort versions read from an HTML mirror [#878](https://github.com/warrensbox/terraform-switcher/pull/878) ([Bungic](https://github.com/Bungic))
+
+### Other
+
+- docs: Update CHANGELOG with `v1.23.0` [#879](https://github.com/warrensbox/terraform-switcher/pull/879) ([yermulnik](https://github.com/yermulnik))
+
 ## [v1.22.0](https://github.com/warrensbox/terraform-switcher/tree/v1.22.0) - 2026-12-17
 
-[Full Changelog](https://github.com/warrensbox/terraform-switcher/compare/ee6ab3adac79d07213e5c8e35022c4dd04d68a1a...v1.22.0)
+[Full Changelog](https://github.com/warrensbox/terraform-switcher/compare/v1.21.0...v1.22.0)
 
 ### Added
 
