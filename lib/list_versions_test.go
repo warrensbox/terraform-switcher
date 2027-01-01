@@ -196,6 +196,47 @@ func TestGetVersionsFromBodyOpenTofu(t *testing.T) {
 	}
 }
 
+// TestGetTFLatestFromDirectoryIndex : directory index of a web server is sorted by name, not by version
+func TestGetTFLatestFromDirectoryIndex(t *testing.T) {
+	logger = InitLogger("DEBUG")
+	const directoryIndex = `<html>
+<head><title>Index of /terraform/</title></head>
+<body>
+<h1>Index of /terraform/</h1><hr><pre><a href="../">../</a>
+<a href="0.15.5/">0.15.5/</a>
+<a href="1.10.0-rc1/">1.10.0-rc1/</a>
+<a href="1.10.0/">1.10.0/</a>
+<a href="1.11.0-beta1/">1.11.0-beta1/</a>
+<a href="1.2.9/">1.2.9/</a>
+<a href="1.9.8/">1.9.8/</a>
+</pre><hr></body>
+</html>
+`
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		if _, err := w.Write([]byte(directoryIndex)); err != nil {
+			t.Errorf("Failed to write response: %v", err)
+		}
+	}))
+	defer server.Close()
+	product := GetProductById("terraform")
+
+	stable, err := getTFList(product, server.URL, false)
+	assert.NoError(t, err)
+	assert.Equal(t, []string{"1.10.0", "1.9.8", "1.2.9", "0.15.5"}, stable)
+
+	all, err := getTFList(product, server.URL, true)
+	assert.NoError(t, err)
+	assert.Equal(t, []string{"1.11.0-beta1", "1.10.0", "1.10.0-rc1", "1.9.8", "1.2.9", "0.15.5"}, all)
+
+	latest, err := getTFLatest(product, server.URL)
+	assert.NoError(t, err)
+	assert.Equal(t, "1.10.0", latest)
+
+	latestPre, err := getTFLatestImplicit(product, server.URL, true, "1.10")
+	assert.NoError(t, err)
+	assert.Equal(t, "1.10.0", latestPre)
+}
+
 // TestGetVersionFromJSONTerraform
 func TestGetVersionFromJSONTerraform(t *testing.T) {
 	logger = InitLogger("DEBUG")

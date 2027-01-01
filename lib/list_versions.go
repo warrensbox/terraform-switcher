@@ -62,15 +62,21 @@ func getVersionsFromJSON(product Product, body string, preRelease bool, tfVersio
 		}
 	}
 
-	// Sort versions and store in tflist
-	slices.SortFunc(parsedVersions, func(a *version.Version, b *version.Version) int {
-		return a.Compare(b)
-	})
-	for versionItem := range parsedVersions {
-		tfVersionList.tflist = append(tfVersionList.tflist, parsedVersions[len(parsedVersions)-(versionItem+1)].Original())
-	}
+	tfVersionList.tflist = append(tfVersionList.tflist, sortVersionsDescending(parsedVersions)...)
 
 	return nil
+}
+
+// sortVersionsDescending : Sort versions from newest to oldest and return them as they were spelled originally
+func sortVersionsDescending(versions []*version.Version) []string {
+	slices.SortStableFunc(versions, func(a *version.Version, b *version.Version) int {
+		return b.Compare(a)
+	})
+	sorted := make([]string, 0, len(versions))
+	for _, versionItem := range versions {
+		sorted = append(sorted, versionItem.Original())
+	}
+	return sorted
 }
 
 func getVersionsFromBody(body string, preRelease bool, tfVersionList *tfVersionList) error {
@@ -90,10 +96,19 @@ func getVersionsFromBody(body string, preRelease bool, tfVersionList *tfVersionL
 	if matches == nil {
 		return nil
 	}
+	// A mirror can list versions in any order (e.g. directory index of a web server is
+	// sorted by name), while callers expect the newest version to come first
+	parsedVersions := make([]*version.Version, 0, len(matches))
 	for _, match := range matches {
 		trimstr := strings.Trim(match, "/\"") // remove '/' or '"' from /X.X.X/" or /X.X.X"
-		tfVersionList.tflist = append(tfVersionList.tflist, trimstr)
+		parsedVersion, err := version.NewSemver(trimstr)
+		if err != nil {
+			logger.Debugf("Failed to parse version using go-version: %q, skipping", trimstr)
+			continue
+		}
+		parsedVersions = append(parsedVersions, parsedVersion)
 	}
+	tfVersionList.tflist = append(tfVersionList.tflist, sortVersionsDescending(parsedVersions)...)
 	return nil
 }
 
